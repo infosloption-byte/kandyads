@@ -59,6 +59,23 @@ test('website content: public reads, permissions, draft isolation, publication a
  assert.equal(publish.json().data.hasDraft,false);
  const publicData=(await request('GET',publicPath,undefined,'')).json();
  assert.equal(publicData.data[key],value);assert.ok(!('draft' in publicData));assert.ok(!('revision' in publicData));
+ const collectionKey='home.collection.slides';
+ const current=publish.json().data;
+ const oldSlides=JSON.parse(current.published[collectionKey]);
+ const newSlide={slug:'test-slide',label:'Test slide',title:'New headline',accent:'New accent',description:'New description',image:'',cta:'Contact us',href:'/contact'};
+ const entries=[newSlide,...oldSlides.filter((x:any)=>x.slug!==newSlide.slug)];
+ const saved=await request('PUT',path,{revision:current.revision,action:'save',values:{...current.draft,[collectionKey]:JSON.stringify(entries)}});
+ assert.equal(saved.statusCode,200,saved.body);
+ assert.ok(!JSON.parse((await request('GET',publicPath,undefined,'')).json().data[collectionKey]).some((x:any)=>x.slug==='test-slide'));
+ const published=await request('PUT',path,{revision:saved.json().data.revision,action:'publish',values:saved.json().data.draft});
+ assert.equal(published.statusCode,200,published.body);
+ assert.equal(JSON.parse((await request('GET',publicPath,undefined,'')).json().data[collectionKey])[0].slug,'test-slide');
+ const removed=await request('PUT',path,{revision:published.json().data.revision,action:'publish',values:{...published.json().data.draft,[collectionKey]:JSON.stringify(oldSlides)}});
+ assert.equal(removed.statusCode,200,removed.body);
+ assert.ok(!JSON.parse((await request('GET',publicPath,undefined,'')).json().data[collectionKey]).some((x:any)=>x.slug==='test-slide'));
+ const homeFields=removed.json().data.fields.map((f:any)=>f.key);
+ assert.ok(!homeFields.includes('home.video.url'));assert.ok(!homeFields.includes('home.HomePage.copy.12'));
+
 });
 
 test('CMS browser CORS preflight allows PUT and authorization only for configured origins',async()=>{
