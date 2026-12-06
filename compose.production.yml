@@ -31,8 +31,11 @@ services:
       DATABASE_URL: mysql://kandyads:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}@mysql:3306/kandyads
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
       CORS_ORIGIN: https://${DOMAIN:?Set DOMAIN},https://www.${DOMAIN},https://admin.${DOMAIN}
+      WEBSITE_MEDIA_DIR: /app/.data/website-media
       NOTIFICATION_EMAIL_ENABLED: "false"
       NOTIFICATION_WHATSAPP_ENABLED: "false"
+    volumes:
+      - kandyads_website_media:/app/.data/website-media
     ports:
       - "127.0.0.1:9032:4000"
     healthcheck:
@@ -66,3 +69,4 @@ services:
 
 volumes:
   kandyads_mysql_data:
+  kandyads_website_media:

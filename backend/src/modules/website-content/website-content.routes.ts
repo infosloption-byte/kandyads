@@ -74,7 +74,16 @@ export async function websiteContentRoutes(app:FastifyInstance){
      await tx.$executeRaw`INSERT IGNORE INTO WebsiteContent (page,draftJson,publishedJson) VALUES (${page},'{}','{}')`;
      const row=(await tx.$queryRaw<Row[]>`SELECT * FROM WebsiteContent WHERE page=${page} FOR UPDATE`)[0];
      if(row.revision!==input.revision)return reply.conflict('Content has changed. Reload the page before saving.');
-     const serialized=JSON.stringify(values);
+     for(const [key,value] of Object.entries(values)){
+     if(!value.startsWith('/api/v1/public/website-media/'))continue;
+     if(!fields(page).some(f=>f.key===key&&f.kind==='media'))continue;
+     const id=value.slice('/api/v1/public/website-media/'.length);
+     if(!z.string().uuid().safeParse(id).success)return reply.badRequest('Invalid media reference');
+     const media=(await tx.$queryRaw<Array<{mimeType:string}>>`SELECT mimeType FROM WebsiteMedia WHERE id=${id}`)[0];
+     if(!media)return reply.badRequest('Selected media no longer exists');
+     if(key==='home.video.url'?!media.mimeType.startsWith('video/'):!media.mimeType.startsWith('image/'))return reply.badRequest('Selected media type does not match '+key);
+   }
+   const serialized=JSON.stringify(values);
      if(input.action==='publish'){
        await tx.$executeRaw`UPDATE WebsiteContent SET draftJson=${serialized},publishedJson=${serialized},revision=revision+1,publishedAt=CURRENT_TIMESTAMP(3) WHERE page=${page}`;
      }else{

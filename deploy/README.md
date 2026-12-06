@@ -66,7 +66,8 @@ for migration in \
   20260902183000_vendor_deliverables_invoices \
   20260902200000_supplier_invoice_purchasing_link \
   20260903200000_notifications \
-  20261206090000_website_content
+  20261206090000_website_content \
+  20261206120000_website_media
 do
   dc run --rm api npx prisma db execute --schema prisma/schema.prisma --file "prisma/migrations/$migration/migration.sql" || break
 done
