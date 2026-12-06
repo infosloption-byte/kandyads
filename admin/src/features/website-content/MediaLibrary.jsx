@@ -11,12 +11,14 @@ export function MediaLibrary({kind:initialKind='all',onSelect}){
   api.listWebsiteMedia({kind,q:query,archived:String(archived),page}).then(r=>{if(current){setItems(r.data||[]);setMore(Boolean(r.hasMore))}}).catch(e=>{if(current){setError(e.message);setItems([]);setMore(false)}}).finally(()=>{if(current)setLoading(false)});
   return()=>{current=false};
  },[kind,query,archived,page,revision]);
+ const mounted=React.useRef(false);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
  const reload=()=>setRevision(v=>v+1);
  const upload=async event=>{
   const file=event.target.files?.[0];event.target.value='';if(!file)return;
   const invalid=fileError(file,initialKind==='all'?kind:initialKind);if(invalid){setError(invalid);return}
   setBusy(true);setError('');setNotice('');
-  try{const r=await api.uploadWebsiteMedia(file);setArchived(false);setQuery('');setPage(1);reload();setNotice('File uploaded. '+(onSelect?'Selected in the editor. Save or publish the page to apply.':'Ready to use in Website Management.'));if(onSelect)onSelect(r.data.url)}
+  try{const r=await api.uploadWebsiteMedia(file);if(!mounted.current)return;setArchived(false);setQuery('');setPage(1);reload();setNotice('File uploaded. '+(onSelect?'Selected in the editor. Save or publish the page to apply.':'Ready to use in Website Management.'));if(onSelect)onSelect(r.data.url)}
   catch(e){setError(e.message)}finally{setBusy(false)}
  };
  const update=async(item,patch)=>{

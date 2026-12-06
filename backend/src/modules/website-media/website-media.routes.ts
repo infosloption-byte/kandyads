@@ -73,7 +73,6 @@ export async function websiteMediaRoutes(app:FastifyInstance){
   reply.type(row.mimeType);
   if(range){reply.code(206).header('Content-Range',`bytes ${range.start}-${range.end}/${info.size}`).header('Content-Length',range.end-range.start+1);}
   else reply.header('Content-Length',info.size);
-  if(request.method==='HEAD')return reply.send();
   return reply.send(createReadStream(file,range||undefined));
  });
 }
