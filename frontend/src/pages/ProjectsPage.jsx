@@ -1,7 +1,7 @@
+import { useCms, useSiteContent } from '../data/website-content';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
-import { portfolio } from '../site-data';
 import ProjectImage, { resolveProjectImage } from '../components/ProjectImage';
 import { Site, SectionHero, Reveal, SectionTag, PrimaryCTA } from '../site-shell';
 import '../styles/project-gallery.css';
@@ -19,28 +19,28 @@ const cats = [
 ];
 
 export default function ProjectsPage() {
+  const cms=useCms();
+  const { portfolio }=useSiteContent();
+
   const [cat, setCat] = useState('All');
   const filtered = cat === 'All' ? portfolio : portfolio.filter((project) => project[1] === cat);
 
   return (
     <Site>
       <SectionHero
-        kicker="PROJECTS"
-        title="Proof is the portfolio."
-        text="Explore real Kandy Ads work across signage, retail branding, vehicles, outdoor advertising, printing and events."
+        kicker={cms("projects.ProjectsPage.hero.kicker", "PROJECTS")}
+        title={cms("projects.ProjectsPage.hero.title", "Proof is the portfolio.")}
+        text={cms("projects.ProjectsPage.hero.text", "Explore real Kandy Ads work across signage, retail branding, vehicles, outdoor advertising, printing and events.")}
       />
       <section className="container project-intro">
         <div>
-          <SectionTag>SELECTED WORK</SectionTag>
-          <h2>Built for the places people actually see.</h2>
+          <SectionTag>{cms("projects.ProjectsPage.copy.01", "SELECTED WORK")}</SectionTag>
+          <h2>{cms("projects.ProjectsPage.copy.02", "Built for the places people actually see.")}</h2>
         </div>
-        <p>
-          Use the filters to browse the capabilities represented in our supplied project portfolio.
-          Each project can later become a full case study with scope, materials, location and results.
-        </p>
+        <p>{cms("projects.ProjectsPage.copy.03", "Use the filters to browse the capabilities represented in our supplied project portfolio. Each project can later become a full case study with scope, materials, location and results. ")}</p>
       </section>
       <div className="container filters">
-        {cats.map((category) => (
+        {['All',...new Set(portfolio.map(project=>project[1]))].map((category) => (
           <button
             className={cat === category ? 'active' : ''}
             onClick={() => setCat(category)}
@@ -68,7 +68,7 @@ export default function ProjectsPage() {
               <div>
                 <span>{project[1]}</span>
                 <h3>{project[0]}</h3>
-                <p>Click the image to view the full project collage.</p>
+                <p>{cms("projects.ProjectsPage.copy.04", "Click the image to view the full project collage.")}</p>
                 <ArrowUpRight className="project-card-arrow" aria-hidden="true" />
               </div>
             </motion.article>
@@ -76,8 +76,8 @@ export default function ProjectsPage() {
         ))}
       </div>
       <section className="container project-note">
-        <strong>Want to see a similar solution for your business?</strong>
-        <PrimaryCTA>Get a Quote</PrimaryCTA>
+        <strong>{cms("projects.ProjectsPage.copy.05", "Want to see a similar solution for your business?")}</strong>
+        <PrimaryCTA>{cms("projects.ProjectsPage.copy.06", "Get a Quote")}</PrimaryCTA>
       </section>
     </Site>
   );

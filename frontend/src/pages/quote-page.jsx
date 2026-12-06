@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Check, Info, Menu, Minus, Plus, RotateCcw, X } from 'lucide-react';
-import { CONTACT_DETAILS } from '../data/contact-details';
+import { useSiteContent } from '../data/website-content';
 import '../styles/quote-page.css';
 import '../styles/quote-site-shell.css';
 import '../styles/original-brand.css';
@@ -33,6 +33,7 @@ function money(value) {
 }
 
 function QuotePage() {
+  const {contactInfo:CONTACT_DETAILS}=useSiteContent();
   const [service, setService] = useState('signage');
   const [type, setType] = useState('led');
   const [width, setWidth] = useState(10);

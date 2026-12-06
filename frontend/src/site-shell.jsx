@@ -1,3 +1,4 @@
+import { useSiteContent } from './data/website-content';
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -23,13 +24,14 @@ export function Navbar(){
   </div></header>;
 }
 
-export function FloatingActions(){return <div className="float-actions"><a href={`https://wa.me/${contactInfo.whatsapp}`} aria-label="WhatsApp"><MessageCircle/></a><Link to="/quote" aria-label="Request a quote"><ArrowUpRight/></Link></div>}
+export function FloatingActions(){const {contactInfo}=useSiteContent();return <div className="float-actions"><a href={`https://wa.me/${contactInfo.whatsapp}`} aria-label="WhatsApp"><MessageCircle/></a><Link to="/quote" aria-label="Request a quote"><ArrowUpRight/></Link></div>}
 
 export function SectionHero({kicker,title,text,accent=false}){return <section className="section-hero container"><div className="section-tag">{kicker}</div><h1>{accent?<>{title}</>:title}</h1><p>{text}</p></section>}
 
 export function PrimaryCTA({to='/quote',children='Request a quote'}){return <Link to={to} className="btn primary">{children} <ArrowUpRight/></Link>}
 
 export function Footer(){
+ const {services,contactInfo}=useSiteContent();
   return <footer><div className="container footer-grid">
     <div className="footer-intro"><Link to="/" className="brand footer-brand original-brand" aria-label="Kandy Ads home"><img src={LOGO} alt="kandy Ads"/></Link><p>Creative advertising, signage and brand visibility solutions from Kandy, Sri Lanka.</p></div>
     <div><b>Explore</b><Link to="/about">About</Link><Link to="/services">Services</Link><Link to="/projects">Projects</Link><Link to="/industries">Industries</Link><Link to="/process">Process</Link><Link to="/contact">Contact</Link></div>

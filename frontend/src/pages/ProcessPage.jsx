@@ -1,3 +1,4 @@
+import { useCms, useSiteContent } from '../data/website-content';
 import React from 'react';
 import { ArrowUpRight, ClipboardList, Ruler, PenTool, Factory, Wrench, Headphones, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -14,18 +15,20 @@ const method = [
 ];
 
 export default function ProcessPage() {
+  const cms=useCms();
+
   return <Site>
-    <SectionHero kicker="OUR PROCESS" title="A better result starts with a clearer process." text="From an initial conversation to installation and follow-up, we keep creative direction, production and delivery connected."/>
+    <SectionHero kicker={cms("process.ProcessPage.hero.kicker", "OUR PROCESS")} title={cms("process.ProcessPage.hero.title", "A better result starts with a clearer process.")} text={cms("process.ProcessPage.hero.text", "From an initial conversation to installation and follow-up, we keep creative direction, production and delivery connected.")}/>
     <section className="container process-redesign-intro" aria-labelledby="method-title">
       <div>
-        <SectionTag>OUR METHOD</SectionTag>
-        <h2 id="method-title">Six connected steps.<br/><span>One accountable team.</span></h2>
+        <SectionTag>{cms("process.ProcessPage.copy.01", "OUR METHOD")}</SectionTag>
+        <h2 id="method-title">{cms("process.ProcessPage.copy.02", "Six connected steps.")}<br/><span>{cms("process.ProcessPage.copy.03", "One accountable team.")}</span></h2>
       </div>
-      <p>No complicated handoffs. Each stage has a purpose, a practical outcome and the same focus: making your business easier to see, recognise and remember.</p>
+      <p>{cms("process.ProcessPage.copy.04", "No complicated handoffs. Each stage has a purpose, a practical outcome and the same focus: making your business easier to see, recognise and remember.")}</p>
     </section>
     <section className="container process-redesign-flow" aria-label="Kandy Ads six-step workflow">
       <ol className="process-method-grid">
-        {method.map((step,index)=>{
+        {method.map((step,i)=>({...step,...Object.fromEntries(['title','intro','detail','deliverable'].map(k=>[k,cms('process.steps.'+i+'.'+k,step[k])]))})).map((step,index)=>{
           const Icon=step.icon;
           return <li key={step.number} className="process-method-item">
             <Reveal delay={Math.min(index*.045,.18)} className="process-method-reveal">
@@ -38,16 +41,16 @@ export default function ProcessPage() {
           </li>;
         })}
       </ol>
-      <p className="process-flow-note">Every project is different. The sequence is adapted to the type of work, site conditions and approvals required.</p>
+      <p className="process-flow-note">{cms("process.ProcessPage.copy.05", "Every project is different. The sequence is adapted to the type of work, site conditions and approvals required.")}</p>
     </section>
     <section className="process-assurance"><div className="container">
-      <SectionTag light>WHY THIS WORKS</SectionTag>
+      <SectionTag light>{cms("process.ProcessPage.copy.06", "WHY THIS WORKS")}</SectionTag>
       <div className="assurance-grid">
-        <div><h2>One clear direction.</h2><p>Design, production and site requirements are considered together instead of being passed between disconnected teams.</p></div>
-        <div><h2>Practical from day one.</h2><p>Visibility, materials, finish, maintenance and installation access influence the recommended approach.</p></div>
-        <div><h2>Ready for the real world.</h2><p>We focus on an outcome that fits the place, the audience and the way people interact with your business.</p></div>
+        <div><h2>{cms("process.ProcessPage.copy.07", "One clear direction.")}</h2><p>{cms("process.ProcessPage.copy.08", "Design, production and site requirements are considered together instead of being passed between disconnected teams.")}</p></div>
+        <div><h2>{cms("process.ProcessPage.copy.09", "Practical from day one.")}</h2><p>{cms("process.ProcessPage.copy.10", "Visibility, materials, finish, maintenance and installation access influence the recommended approach.")}</p></div>
+        <div><h2>{cms("process.ProcessPage.copy.11", "Ready for the real world.")}</h2><p>{cms("process.ProcessPage.copy.12", "We focus on an outcome that fits the place, the audience and the way people interact with your business.")}</p></div>
       </div>
     </div></section>
-    <section className="container process-cta"><div><SectionTag>READY WHEN YOU ARE</SectionTag><h2>Share your brief. We'll shape the next step.</h2><Link to="/services" className="text-link">Explore our services <ArrowUpRight size={17}/></Link></div><PrimaryCTA>Get a Quote</PrimaryCTA></section>
+    <section className="container process-cta"><div><SectionTag>{cms("process.ProcessPage.copy.13", "READY WHEN YOU ARE")}</SectionTag><h2>{cms("process.ProcessPage.copy.14", "Share your brief. We'll shape the next step.")}</h2><Link to="/services" className="text-link">{cms("process.ProcessPage.copy.15", "Explore our services ")}<ArrowUpRight size={17}/></Link></div><PrimaryCTA>{cms("process.ProcessPage.copy.16", "Get a Quote")}</PrimaryCTA></section>
   </Site>;
 }
