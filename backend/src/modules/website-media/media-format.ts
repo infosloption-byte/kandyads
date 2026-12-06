@@ -18,3 +18,13 @@ export function byteRange(header:string|undefined,size:number):{start:number;end
  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>=size||end<start)return null;
  return {start,end:Math.min(end,size-1)};
 }
+
+// MySQL raw queries can return unsigned integers as BigInt. Only expose
+// explicitly selected JSON-safe metadata, regardless of the database driver.
+export function mediaView(row:{id:string;name:string;mimeType:MediaType;sizeBytes:number|bigint;archived:boolean|number|bigint;createdAt:Date;updatedAt:Date}){
+ return {
+  id:row.id,name:row.name,mimeType:row.mimeType,sizeBytes:Number(row.sizeBytes),
+  archived:Boolean(row.archived),createdAt:row.createdAt,updatedAt:row.updatedAt,
+  url:'/api/v1/public/website-media/'+row.id
+ };
+}

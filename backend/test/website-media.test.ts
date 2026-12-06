@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 import {buildApp} from '../src/app.js';
 import {prisma} from '../src/lib/prisma.js';
 import {env,corsOrigins} from '../src/config/env.js';
-import {validMedia,byteRange,IMAGE_LIMIT} from '../src/modules/website-media/media-format.js';
+import {validMedia,byteRange,IMAGE_LIMIT,mediaView} from '../src/modules/website-media/media-format.js';
 
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFz0AAAAASUVORK5CYII=','base64');
 const base='/api/v1/website-media';
@@ -50,15 +50,16 @@ test('media uploads, public reads, range requests, filtering, rename and archive
  const uploaded=await app.inject({method:'POST',url:target,headers:{...headers(),...binary},payload:png});
  assert.equal(uploaded.statusCode,201,uploaded.body);
  const item=uploaded.json().data;created.push(item.id);
+ assert.equal(typeof item.sizeBytes,'number');assert.equal(item.sizeBytes,png.length);assert.equal(item.archived,false);
  const fetchFile=await app.inject({method:'GET',url:item.url});
  assert.equal(fetchFile.statusCode,200);assert.equal(fetchFile.headers['content-type'],'image/png');assert.deepEqual(fetchFile.rawPayload,png);
  const range=await app.inject({method:'GET',url:item.url,headers:{range:'bytes=0-7'}});
  assert.equal(range.statusCode,206);assert.deepEqual(range.rawPayload,png.subarray(0,8));
  assert.equal((await app.inject({method:'GET',url:item.url,headers:{range:'bytes=9999-'}})).statusCode,416);
  const list=async(archived:boolean,kind='all')=>(await app.inject({method:'GET',url:base+'?'+new URLSearchParams({q:unique,archived:String(archived),kind}),headers:headers()})).json().data;
- assert.equal((await list(false,'image'))[0].id,item.id);assert.equal((await list(false,'video')).length,0);
+ const listed=(await list(false,'image'))[0];assert.equal(listed.id,item.id);assert.equal(listed.sizeBytes,png.length);assert.equal(typeof listed.sizeBytes,'number');assert.equal((await list(false,'video')).length,0);
  const update=async(payload:object)=>app.inject({method:'PATCH',url:base+'/'+item.id,headers:headers(),payload});
- assert.equal((await update({name:unique+' renamed.png'})).statusCode,200);
+ const renamed=await update({name:unique+' renamed.png'});assert.equal(renamed.statusCode,200,renamed.body);assert.equal(renamed.json().data.sizeBytes,png.length);
  assert.equal((await update({archived:true})).statusCode,200);
  assert.equal((await list(false)).length,0);assert.equal((await list(true))[0].id,item.id);
  assert.equal((await app.inject({method:'GET',url:item.url})).statusCode,200);

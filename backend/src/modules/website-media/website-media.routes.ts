@@ -7,15 +7,15 @@ import {z} from 'zod';
 import {prisma} from '../../lib/prisma.js';
 import {env} from '../../config/env.js';
 import {actorId,writeAudit} from '../audit/audit.service.js';
-import {mediaTypes,validMedia,byteRange,IMAGE_LIMIT,VIDEO_LIMIT} from './media-format.js';
+import {mediaTypes,validMedia,byteRange,IMAGE_LIMIT,VIDEO_LIMIT,mediaView} from './media-format.js';
 import type {MediaType} from './media-format.js';
 
 const dir=resolve(env.WEBSITE_MEDIA_DIR);
 const idSchema=z.string().uuid();
 const nameSchema=z.string().trim().min(1).max(200).refine(s=>!/[\x00-\x1f\x7f]/.test(s),'Invalid file name');
 const uploadSchema=z.object({name:nameSchema,type:z.enum(mediaTypes)});
-type Row={id:string;name:string;mimeType:MediaType;sizeBytes:number;archived:boolean|number;createdAt:Date;updatedAt:Date};
-const view=(r:Row)=>({...r,archived:Boolean(r.archived),url:'/api/v1/public/website-media/'+r.id});
+type Row={id:string;name:string;mimeType:MediaType;sizeBytes:number|bigint;archived:boolean|number|bigint;createdAt:Date;updatedAt:Date};
+const view=mediaView;
 async function editor(request:FastifyRequest){
  const id=actorId(request);if(!id)return false;
  const user=await prisma.user.findUnique({where:{id},include:{role:{include:{permissions:{include:{permission:true}}}}}});
@@ -66,7 +66,7 @@ export async function websiteMediaRoutes(app:FastifyInstance){
   const id=idSchema.parse((request.params as {id:string}).id);const row=await find(id);
   if(!row)return reply.notFound('Media not found');
   const file=join(dir,id);const info=await stat(file).catch(()=>null);
-  if(!info?.isFile()||info.size!==row.sizeBytes)return reply.notFound('Media file unavailable');
+  if(!info?.isFile()||info.size!==Number(row.sizeBytes))return reply.notFound('Media file unavailable');
   const range=byteRange(request.headers.range,info.size);
   reply.header('Accept-Ranges','bytes').header('X-Content-Type-Options','nosniff').header('Cache-Control','public, max-age=86400').header('Content-Security-Policy',"default-src 'none'; sandbox");
   if(range===null)return reply.code(416).header('Content-Range','bytes */'+info.size).send();
