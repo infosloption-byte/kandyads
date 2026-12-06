@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {before,after,test} from 'node:test';
 import {buildApp} from '../src/app.js';
 import {prisma} from '../src/lib/prisma.js';
+import {corsOrigins} from '../src/config/env.js';
 
 const path='/api/v1/website-content/home';
 const publicPath='/api/v1/public/website-content';
@@ -56,4 +57,23 @@ test('website content: public reads, permissions, draft isolation, publication a
  assert.equal(publish.json().data.hasDraft,false);
  const publicData=(await request('GET',publicPath,undefined,'')).json();
  assert.equal(publicData.data[key],value);assert.ok(!('draft' in publicData));assert.ok(!('revision' in publicData));
+});
+
+test('CMS browser CORS preflight allows PUT and authorization only for configured origins',async()=>{
+ const origin=corsOrigins[0];
+ assert.ok(origin,'Configure a test CORS origin');
+ const headers={origin,'access-control-request-method':'PUT','access-control-request-headers':'authorization,content-type'};
+ const preflight=await app.inject({method:'OPTIONS',url:path,headers});
+ assert.equal(preflight.statusCode,204,preflight.body);
+ assert.equal(preflight.headers['access-control-allow-origin'],origin);
+ const methods=String(preflight.headers['access-control-allow-methods']).toUpperCase().split(',').map(v=>v.trim());
+ for(const method of ['GET','POST','PUT','PATCH','DELETE'])assert.ok(methods.includes(method),method+' must be allowed');
+ const allowed=String(preflight.headers['access-control-allow-headers']).toLowerCase().split(',').map(v=>v.trim());
+ assert.ok(allowed.includes('authorization'));
+ assert.ok(allowed.includes('content-type'));
+ const denied=await app.inject({method:'OPTIONS',url:path,headers:{...headers,origin:'https://untrusted-cms-test.invalid'}});
+ assert.equal(denied.headers['access-control-allow-origin'],undefined);
+ const unauthorized=await app.inject({method:'PUT',url:path,headers:{origin,'content-type':'application/json'},payload:{revision:0,action:'save',values:{}}});
+ assert.equal(unauthorized.statusCode,401);
+ assert.equal(unauthorized.headers['access-control-allow-origin'],origin);
 });
