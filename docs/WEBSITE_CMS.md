@@ -15,3 +15,5 @@ Select a page, edit fields, save draft (not public) or publish. A revision check
 
 ## Production
 Apply the same reviewed SQL on the intended database after backup, then deploy API, Admin and public frontend. Configure production VITE_API_URL for both Vite apps. Never expose MySQL or secrets publicly.
+
+Content fields are grouped by section and searchable. In the current implementation, services, portfolio items, industries and slides have fixed slots; users can replace the text and image/video URLs but cannot add or remove slots. Business hours, vision and mission are not separate existing layout sections and have not been introduced as new layout elements.

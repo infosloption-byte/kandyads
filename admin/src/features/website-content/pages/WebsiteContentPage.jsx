@@ -8,7 +8,8 @@ function Field({field,value,onChange,disabled}){
  const props={value:value??'',onChange:event=>onChange(event.target.value),disabled,maxLength:field.kind==='text'?5000:2048};
  const long=field.kind==='text'&&(field.defaultValue.length>100);
  return <label className="cms-field"><span>{label}</span>{long?<textarea {...props} rows={3}/>:<input {...props} type={field.kind==='email'?'email':'text'} placeholder={field.kind==='media'?'HTTPS URL or leave blank for original asset':''}/>}
- {field.kind==='media'&&<small>Use a direct HTTPS media URL or a path on the public website. Blank uses the bundled asset.</small>}
+ {field.kind==='media'&&<small>Use a direct HTTPS media URL or a path on the public website. Blank uses the original asset.</small>}
+ {value!==field.defaultValue&&<button className="cms-reset-field" type="button" disabled={disabled} onClick={()=>onChange(field.defaultValue)}>Restore original field</button>}
  </label>;
 }
 export default function WebsiteContentPage(){
@@ -29,6 +30,7 @@ export default function WebsiteContentPage(){
  },[page,reload]);
  useEffect(()=>{if(!dirty)return;const handler=e=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',handler);return()=>window.removeEventListener('beforeunload',handler)},[dirty]);
  const visible=useMemo(()=>record?.fields.filter(field=>!query.trim()||[field.label,field.key,values[field.key]].some(v=>String(v||'').toLowerCase().includes(query.toLowerCase())))||[],[record,query,values]);
+ const grouped=useMemo(()=>{const map=new Map();for(const field of visible){const name=field.group||'Page content';if(!map.has(name))map.set(name,[]);map.get(name).push(field)}return [...map]},[visible]);
  const select=next=>{if(next===page)return;if(dirty&&!window.confirm('Discard unsaved edits?'))return;setQuery('');setPage(next)};
  const refresh=()=>{if(dirty&&!window.confirm('Discard unsaved edits and reload?'))return;setReload(v=>v+1)};
  const save=async action=>{
@@ -45,7 +47,7 @@ export default function WebsiteContentPage(){
   {notice&&<div role="status" className="cms-notice">{notice}</div>}
   <section className="panel cms-panel"><div className="cms-toolbar"><div><h2><Globe size={20}/> {pages.find(([key])=>key===page)?.[1]}</h2><p>{record?(dirty?'Unsaved edits':record.hasDraft?'Unpublished draft':record.publishedAt?'Published':'Using original content'):'Content editor'}</p></div><button className="secondary" type="button" disabled={busy||loading} onClick={refresh}><RefreshCw size={15}/> Reload</button></div>
   {loading?<p>Loading content…</p>:record?<><div className="cms-search"><Search size={16}/><input aria-label="Search content fields" placeholder="Find a heading, description or image…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
-  <div className="cms-fields">{visible.map(field=><Field key={field.key} field={field} value={values[field.key]} disabled={busy} onChange={value=>setValues(v=>({...v,[field.key]:value}))}/>)}</div>{!visible.length&&<p>No matching fields.</p>}
+  <div className="cms-groups">{grouped.map(([name,fields])=><details key={page+name} className="cms-group" open><summary>{name} <span>{fields.length} fields</span></summary><div className="cms-fields">{fields.map(field=><Field key={field.key} field={field} value={values[field.key]} disabled={busy} onChange={value=>setValues(v=>({...v,[field.key]:value}))}/>)}</div></details>)}</div>{!visible.length&&<p>No matching fields.</p>}
   <div className="cms-actions"><button type="button" className="secondary" disabled={busy} onClick={()=>{if(window.confirm('Restore the original content in this editor? Save or publish to apply.'))setValues(Object.fromEntries(record.fields.map(f=>[f.key,f.defaultValue])))}}>Restore defaults</button><button type="button" className="secondary" disabled={busy||!dirty} onClick={()=>save('save')}><Save size={15}/> Save draft</button><button type="button" className="primary" disabled={busy||(!dirty&&!record.hasDraft)} onClick={()=>save('publish')}><Send size={15}/> {busy?'Saving…':'Publish changes'}</button></div></>:<p>Unable to load the content editor. Reload after checking the API and database migration.</p>}
   </section>
  </div>;

@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import {before,after,test} from 'node:test';
+import {buildApp} from '../src/app.js';
+import {prisma} from '../src/lib/prisma.js';
+
+const path='/api/v1/website-content/home';
+const publicPath='/api/v1/public/website-content';
+let app:ReturnType<typeof buildApp>;
+let token='';
+let original:any;
+let prepared=false;
+const key='home.HomePage.copy.02';
+const request=(method:'GET'|'PUT',url:string,payload?:unknown,auth=token)=>app.inject({method,url,headers:{...(auth?{authorization:'Bearer '+auth}:{}),...(payload?{'content-type':'application/json'}:{})},...(payload?{payload:JSON.stringify(payload)}:{})});
+before(async()=>{
+ if(process.env.NODE_ENV==='production'||process.env.KANDYADS_TEST_MODE!=='1')throw Error('Use a dedicated test database and KANDYADS_TEST_MODE=1');
+ app=buildApp();await app.ready();
+ const login=await app.inject({method:'POST',url:'/api/v1/auth/login',payload:{email:'admin@kandyads.lk',password:'ChangeMe!123'}});
+ assert.equal(login.statusCode,200);token=login.json().data.token;
+ original=(await prisma.$queryRaw<any[]>`SELECT * FROM WebsiteContent WHERE page='home'`)[0];
+ prepared=true;
+});
+after(async()=>{
+ if(prepared){
+  if(original)await prisma.$executeRaw`UPDATE WebsiteContent SET revision=${original.revision},draftJson=${original.draftJson},publishedJson=${original.publishedJson},updatedAt=${original.updatedAt},publishedAt=${original.publishedAt} WHERE page='home'`;
+  else await prisma.$executeRaw`DELETE FROM WebsiteContent WHERE page='home'`;
+ }
+ if(app)await app.close();await prisma.$disconnect();
+});
+test('website content: public reads, permissions, draft isolation, publication and conflict checks',async()=>{
+ const anonymous=await request('GET',path,undefined,'');assert.equal(anonymous.statusCode,401);
+ const denied=app.jwt.sign({sub:'99999999',permissions:[]});
+ assert.equal((await request('GET',path,undefined,denied)).statusCode,403);
+ const forgedEditor=app.jwt.sign({sub:'99999999',permissions:['settings.write']});
+ assert.equal((await request('GET',path,undefined,forgedEditor)).statusCode,403);
+ const pages=['home','about','services','projects','industries','process','contact'];
+ for(const page of pages){
+  const r=await request('GET','/api/v1/website-content/'+page);
+  assert.equal(r.statusCode,200,r.body);assert.ok(r.json().data.fields.length>0);
+ }
+ const initial=await request('GET',path);assert.equal(initial.statusCode,200,initial.body);
+ const data=initial.json().data;
+ const initialPublic=await request('GET',publicPath,undefined,'');assert.equal(initialPublic.statusCode,200);
+ const beforeValue=initialPublic.json().data[key];
+ const value='CMS integration test '+Date.now();
+ const invalid=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,'contact.email.0':'bad'}});
+ assert.equal(invalid.statusCode,400);
+ const unsafe=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,'home.video.url':'javascript:alert(1)'}});
+ assert.equal(unsafe.statusCode,400);
+ const draft=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,[key]:value}});
+ assert.equal(draft.statusCode,200,draft.body);assert.equal(draft.json().data.hasDraft,true);
+ assert.equal((await request('GET',publicPath,undefined,'')).json().data[key],beforeValue);
+ const stale=await request('PUT',path,{revision:data.revision,action:'publish',values:{...data.draft,[key]:value}});
+ assert.equal(stale.statusCode,409);
+ const publish=await request('PUT',path,{revision:draft.json().data.revision,action:'publish',values:draft.json().data.draft});
+ assert.equal(publish.statusCode,200,publish.body);
+ assert.equal(publish.json().data.hasDraft,false);
+ const publicData=(await request('GET',publicPath,undefined,'')).json();
+ assert.equal(publicData.data[key],value);assert.ok(!('draft' in publicData));assert.ok(!('revision' in publicData));
+});

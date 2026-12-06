@@ -23,7 +23,10 @@ export default function ProjectsPage() {
   const { portfolio }=useSiteContent();
 
   const [cat, setCat] = useState('All');
-  const filtered = cat === 'All' ? portfolio : portfolio.filter((project) => project[1] === cat);
+  const presentCategories = new Set(portfolio.map(project=>project[1]));
+  const categories = ['All',...cats.slice(1).filter(category=>presentCategories.has(category)),...[...presentCategories].filter(category=>category!=='All'&&!cats.includes(category))];
+  const selected = categories.includes(cat)?cat:'All';
+  const filtered = selected === 'All' ? portfolio : portfolio.filter((project) => project[1] === selected);
 
   return (
     <Site>
@@ -40,13 +43,13 @@ export default function ProjectsPage() {
         <p>{cms("projects.ProjectsPage.copy.03", "Use the filters to browse the capabilities represented in our supplied project portfolio. Each project can later become a full case study with scope, materials, location and results. ")}</p>
       </section>
       <div className="container filters">
-        {['All',...new Set(portfolio.map(project=>project[1]))].map((category) => (
+        {categories.map((category) => (
           <button
-            className={cat === category ? 'active' : ''}
+            className={selected === category ? 'active' : ''}
             onClick={() => setCat(category)}
             key={category}
             type="button"
-            aria-pressed={cat === category}
+            aria-pressed={selected === category}
           >
             {category}
           </button>

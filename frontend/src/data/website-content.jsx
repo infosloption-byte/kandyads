@@ -19,7 +19,14 @@ export function WebsiteContentProvider({children}){
 }
 export function useCms(){
  const content=useContext(ContentContext);
- return (key,fallback)=>Object.hasOwn(content,key)&&typeof content[key]==='string'&&content[key].trim()?content[key]:fallback;
+ return (key,fallback)=>{
+  if(!Object.hasOwn(content,key)||typeof content[key]!=='string'||!content[key].trim())return fallback;
+  const value=content[key];
+  if(typeof fallback!=='string')return value;
+  const lead=/^\s/.test(fallback)?' ':'';
+  const trail=/\s$/.test(fallback)?' ':'';
+  return lead||trail?lead+value.trim()+trail:value;
+ };
 }
 export function useSiteContent(){
  const cms=useCms();
