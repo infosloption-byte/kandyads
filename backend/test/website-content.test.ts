@@ -36,7 +36,7 @@ test('website content: public reads, permissions, draft isolation, publication a
  const pages=['home','about','services','projects','industries','process','contact'];
  for(const page of pages){
   const r=await request('GET','/api/v1/website-content/'+page);
-  assert.equal(r.statusCode,200,r.body);assert.ok(r.json().data.fields.length>0);
+  assert.equal(r.statusCode,200,r.body);assert.equal(r.json().data.fields.length>0,page!=='process');
  }
  const initial=await request('GET',path);assert.equal(initial.statusCode,200,initial.body);
  const data=initial.json().data;
@@ -45,8 +45,10 @@ test('website content: public reads, permissions, draft isolation, publication a
  const value='CMS integration test '+Date.now();
  const invalid=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,'contact.email.0':'bad'}});
  assert.equal(invalid.statusCode,400);
- const unsafe=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,'home.video.url':'javascript:alert(1)'}});
+ const slides=JSON.parse(data.draft['home.collection.slides']);
+ const unsafe=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,'home.collection.slides':JSON.stringify([{...slides[0],image:'javascript:alert(1)'}])}});
  assert.equal(unsafe.statusCode,400);
+ const staticWrite=await request('PUT','/api/v1/website-content/process',{revision:0,action:'save',values:{}});assert.equal(staticWrite.statusCode,403);
  const draft=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,[key]:value}});
  assert.equal(draft.statusCode,200,draft.body);assert.equal(draft.json().data.hasDraft,true);
  assert.equal((await request('GET',publicPath,undefined,'')).json().data[key],beforeValue);
@@ -57,6 +59,23 @@ test('website content: public reads, permissions, draft isolation, publication a
  assert.equal(publish.json().data.hasDraft,false);
  const publicData=(await request('GET',publicPath,undefined,'')).json();
  assert.equal(publicData.data[key],value);assert.ok(!('draft' in publicData));assert.ok(!('revision' in publicData));
+ const collectionKey='home.collection.slides';
+ const current=publish.json().data;
+ const oldSlides=JSON.parse(current.published[collectionKey]);
+ const newSlide={slug:'test-slide',label:'Test slide',title:'New headline',accent:'New accent',description:'New description',image:'',cta:'Contact us',href:'/contact'};
+ const entries=[newSlide,...oldSlides.filter((x:any)=>x.slug!==newSlide.slug)];
+ const saved=await request('PUT',path,{revision:current.revision,action:'save',values:{...current.draft,[collectionKey]:JSON.stringify(entries)}});
+ assert.equal(saved.statusCode,200,saved.body);
+ assert.ok(!JSON.parse((await request('GET',publicPath,undefined,'')).json().data[collectionKey]).some((x:any)=>x.slug==='test-slide'));
+ const published=await request('PUT',path,{revision:saved.json().data.revision,action:'publish',values:saved.json().data.draft});
+ assert.equal(published.statusCode,200,published.body);
+ assert.equal(JSON.parse((await request('GET',publicPath,undefined,'')).json().data[collectionKey])[0].slug,'test-slide');
+ const removed=await request('PUT',path,{revision:published.json().data.revision,action:'publish',values:{...published.json().data.draft,[collectionKey]:JSON.stringify(oldSlides)}});
+ assert.equal(removed.statusCode,200,removed.body);
+ assert.ok(!JSON.parse((await request('GET',publicPath,undefined,'')).json().data[collectionKey]).some((x:any)=>x.slug==='test-slide'));
+ const homeFields=removed.json().data.fields.map((f:any)=>f.key);
+ assert.ok(!homeFields.includes('home.video.url'));assert.ok(!homeFields.includes('home.HomePage.copy.12'));
+
 });
 
 test('CMS browser CORS preflight allows PUT and authorization only for configured origins',async()=>{

@@ -11,7 +11,7 @@ const projectAssets = import.meta.glob('../assets/*.{png,jpg,jpeg,webp,avif}', {
 
 export function resolveProjectImage(filename) {
   if (typeof filename !== 'string' || filename.length === 0) return fallbackImage;
-  if (/^https:\/\//i.test(filename) || /^\/(?!\/)/.test(filename)) return filename;
+  if (/^https:\/\//i.test(filename) || /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/api\/v1\/public\/website-media\/[0-9a-f-]{36}$/i.test(filename) || /^\/(?!\/)/.test(filename)) return filename;
   return projectAssets[`../assets/${filename}`] || fallbackImage;
 }
 
