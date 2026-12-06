@@ -55,7 +55,7 @@ export function HeroSlider({ children }) {
   };
   return <div className="home-hero-slider" role="region" aria-roledescription="carousel" aria-label="Kandy Ads highlights"
     onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-    onFocusCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPlaying(false); }}>
+    onFocusCapture={event => { if (!event.target.closest('[data-rotation-control]') && !event.currentTarget.contains(event.relatedTarget)) setPlaying(false); }}>
     <div className="home-hero-stage" aria-live={playing ? 'off' : 'polite'}>
       <div className={'home-hero-slide' + (active === 0 ? ' is-active' : '')} role="group" aria-roledescription="slide" aria-label={'1 of ' + labels.length + ': ' + labels[0]} aria-hidden={active !== 0} inert={active !== 0}>{children}</div>
       {slides.map((slide, index) => <div key={slide.label} className={'home-hero-slide' + (active === index + 1 ? ' is-active' : '')} role="group" aria-roledescription="slide" aria-label={(index + 2) + ' of ' + labels.length + ': ' + slide.label} aria-hidden={active !== index + 1} inert={active !== index + 1}><PhotoSlide slide={slide} number={index + 2}/></div>)}
@@ -67,7 +67,7 @@ export function HeroSlider({ children }) {
       <div className="home-slider-buttons">
         <span className="home-slider-count" aria-hidden="true">0{active + 1} / 0{labels.length}</span>
         <button type="button" aria-label="Previous slide" onClick={() => select(active - 1)}><ChevronLeft/></button>
-        <button type="button" aria-label={playing ? 'Pause slideshow' : 'Play slideshow'} onClick={() => setPlaying(value => !value)}>{playing ? <Pause/> : <Play/>}</button>
+        <button type="button" data-rotation-control aria-label={playing ? 'Pause slideshow' : 'Play slideshow'} onClick={() => setPlaying(value => !value)}>{playing ? <Pause/> : <Play/>}</button>
         <button type="button" aria-label="Next slide" onClick={() => select(active + 1)}><ChevronRight/></button>
       </div>
     </div>
