@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import * as defaults from '../site-data';
 import { CONTACT_DETAILS as contactDefaults } from './contact-details';
 import {resolveWebsiteMedia} from './media-url';
+import {collectionDefaults} from './collection-defaults';
 const API=import.meta.env.VITE_API_URL || (import.meta.env.DEV?'http://localhost:4000/api/v1':'');
 const ContentContext=createContext({});
 export function WebsiteContentProvider({children}){
@@ -22,6 +23,7 @@ export function WebsiteContentProvider({children}){
 export function useCms(){
  const content=useContext(ContentContext);
  return (key,fallback)=>{
+  if(!(/^home\.HomePage\.copy\.(0[1-9]|10|11)$/.test(key)||key==='about.result.image'||/^contact\.(phone|email|address)\.\d+$/.test(key)||key==='contact.whatsapp'))return fallback;
   if(!Object.hasOwn(content,key)||typeof content[key]!=='string'||!content[key].trim())return fallback;
   const value=resolveWebsiteMedia(content[key],API);
   if(typeof fallback!=='string')return value;
@@ -30,18 +32,27 @@ export function useCms(){
   return lead||trail?lead+value.trim()+trail:value;
  };
 }
+export function useCollection(name){
+ const content=useContext(ContentContext);
+ const page=['slides','brands'].includes(name)?'home':name;
+ const original=collectionDefaults[name]||[];
+ let entries=original;
+ try{const value=content[page+'.collection.'+name];if(typeof value==='string'){const parsed=JSON.parse(value);if(Array.isArray(parsed))entries=parsed;}}catch{}
+ return entries.map(item=>({...item,...Object.fromEntries(['image','logo'].filter(k=>typeof item[k]==='string').map(k=>[k,resolveWebsiteMedia(item[k],API)]))}));
+}
 export function useSiteContent(){
  const cms=useCms();
+ const services=useCollection('services'),projects=useCollection('projects'),industryItems=useCollection('industries'),brands=useCollection('brands');
  const phones=contactDefaults.phones.map((v,i)=>cms('contact.phone.'+i,v));
  const phoneHrefs=phones.map((v,i)=>{const d=v.replace(/[^0-9]/g,'');return d?'tel:+'+(d.startsWith('0')?'94'+d.slice(1):d):contactDefaults.phoneHrefs[i]});
  const whatsapp=cms('contact.whatsapp',contactDefaults.whatsapp);
+ const projectItems=projects.map(p=>({...p,image:p.image||defaults.portfolio[collectionDefaults.projects.findIndex(x=>x.slug===p.slug)]?.[2]||''}));
  return {
   contactInfo:{phones,phoneHrefs,whatsapp,whatsappHref:'https://wa.me/'+whatsapp,emails:contactDefaults.emails.map((v,i)=>cms('contact.email.'+i,v)),addresses:contactDefaults.addresses.map((v,i)=>cms('contact.address.'+i,v))},
-  services:defaults.services.map(s=>({...s,...Object.fromEntries(['title','kicker','desc'].map(k=>[k,cms('services.items.'+s.slug+'.'+k,s[k])])),image:cms('services.items.'+s.slug+'.image','')})),
-  portfolio:defaults.portfolio.map((p,i)=>[cms('projects.items.'+i+'.title',p[0]),cms('projects.items.'+i+'.category',p[1]),cms('projects.items.'+i+'.image',p[2]),p[1]]),
-  industries:defaults.industries.map((v,i)=>cms('industries.items.'+i+'.title',v)),
-  reasons:defaults.reasons.map((v,i)=>[cms('home.reasons.'+i+'.title',v[0]),cms('home.reasons.'+i+'.description',v[1])]),
-  brandExamples:defaults.brandExamples.map((v,i)=>({...v,name:cms('home.brands.'+i+'.name',v.name),logo:cms('home.brands.'+i+'.logo',v.logo)})),
-  processSteps:defaults.processSteps.map((v,i)=>[v[0],cms('home.steps.'+i+'.title',v[1]),cms('home.steps.'+i+'.description',v[2])]),
+  services,projects:projectItems,portfolio:projectItems.map(p=>[p.title,p.category,p.image,p.category,p.slug]),
+  industries:industryItems.map(v=>v.title),industryItems,
+  reasons:defaults.reasons,
+  brandExamples:brands.map(b=>({...defaults.brandExamples[collectionDefaults.brands.findIndex(x=>x.slug===b.slug)],...b})),
+  processSteps:defaults.processSteps,
  };
 }
