@@ -6,6 +6,17 @@
   },
   "routes": [
     {
+      "src": "^/seo-template\\.html$",
+      "status": 404
+    },
+    {
+      "src": "^/index\\.html$",
+      "status": 308,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
       "src": "^(/)$",
       "dest": "/api/seo?__ka_route=$1"
     },

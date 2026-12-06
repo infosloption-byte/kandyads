@@ -80,7 +80,7 @@ export function sitemap(content={},api=''){
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+allRoutes(content,api).filter(info=>info.index).map(info=>'  <url><loc>'+escapeMarkup(info.canonical)+'</loc></url>').join('\n')+'\n</urlset>\n';
 }
 export function robots(){return 'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+SITE_ORIGIN+'/sitemap.xml\n';}
-const md=v=>String(v??'').replace(/[\r\n]+/g,' ').replace(/[<>\[\]]/g,'').trim();
+const md=v=>String(v??'').replace(/[\r\n]+/g,' ').replace(/[<>\[\]()`]/g,'').trim();
 export function llms(content={},api=''){
  const routes=allRoutes(content,api).filter(r=>r.index);
  return '# Kandy Ads\n\n> '+md(seoDefaults.home.description)+'\n\n'+[['Pages',r=>!r.kind],['Services',r=>r.kind==='services'],['Projects',r=>r.kind==='projects']].map(([heading,filter])=>'## '+heading+'\n\n'+routes.filter(filter).map(r=>'- ['+md(r.heading)+']('+r.canonical+'): '+md(r.summary)).join('\n')).join('\n\n')+'\n';
