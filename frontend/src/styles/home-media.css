@@ -1,0 +1,40 @@
+/* Scoped to the homepage: the original hero remains unchanged. */
+.home-hero-stage{display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate}
+.home-hero-slide{grid-area:1/1;min-width:0;visibility:hidden;opacity:0;pointer-events:none}
+.home-hero-slide.is-active{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+.home-hero-slide>.hero{height:100%;box-sizing:border-box}
+.home-photo-hero{isolation:isolate;display:flex;justify-content:center;background:#121212;color:#fff}
+.home-photo-hero:after{display:none}
+.home-photo-image,.home-photo-shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-1}
+.home-photo-shade{background:linear-gradient(90deg,rgba(9,10,13,.94) 0%,rgba(9,10,13,.79) 43%,rgba(9,10,13,.36) 100%)}
+.home-photo-content{position:relative;z-index:2;padding-block:24px;max-width:var(--max);width:min(var(--max),calc(100% - 64px))}
+.home-photo-content .eyebrow{color:#fff;margin-bottom:24px}
+.home-photo-content h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(50px,6.5vw,100px);line-height:.94;letter-spacing:-.06em;max-width:900px;margin:0;color:#fff}
+.home-photo-content h2 em{font-style:normal;color:#ff555c}
+.home-photo-content p{font-size:clamp(17px,1.6vw,24px);line-height:1.6;max-width:620px;color:#fff;margin:24px 0}
+.home-photo-content .hero-actions{margin:28px 0}
+.home-photo-content .btn.ghost{color:#fff;border-color:rgba(255,255,255,.65);background:transparent}
+.home-photo-content .btn.ghost:hover{background:#fff;color:#121212}
+.home-photo-index{color:#fff;font:600 12px 'Space Grotesk',sans-serif;letter-spacing:.15em}
+.home-hero-slide.is-active .home-photo-animate{animation:home-photo-reveal .65s cubic-bezier(.2,.7,.2,1) both}
+.home-hero-slide.is-active .home-photo-animate:nth-child(2){animation-delay:.12s}
+.home-hero-slide.is-active .home-photo-animate:nth-child(3){animation-delay:.24s}
+.home-hero-slide.is-active .home-photo-animate:nth-child(4){animation-delay:.36s}
+@keyframes home-photo-reveal{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.home-slider-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+.home-slider-dots,.home-slider-buttons{display:flex;align-items:center;gap:8px}
+.home-slider-controls button{display:grid;place-items:center;border:1px solid #d5d3ce;background:transparent;color:var(--ink);border-radius:50%;width:42px;height:42px;padding:0;cursor:pointer}
+.home-slider-controls button:hover{border-color:var(--ink)}
+.home-slider-controls button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.home-slider-controls button svg{width:17px;height:17px}
+.home-slider-dots button{width:32px;height:40px;border:0;border-radius:0}
+.home-slider-dots button span{height:4px;width:20px;border-radius:2px;background:#aaa}
+.home-slider-dots button.is-current span{background:var(--red);width:26px}
+.home-slider-count{font:600 11px 'Space Grotesk',sans-serif;white-space:nowrap;margin-right:4px}
+.home-belief-video{margin:0 0 22px;min-width:0}
+.home-belief-video video,.home-belief-poster{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#121212;border-radius:4px}
+.home-belief-video figcaption{color:var(--muted);font-size:11px;letter-spacing:.04em;line-height:1.5;margin-top:10px}
+@media(max-width:900px){.home-photo-content{width:min(var(--max),calc(100% - 48px))}.home-photo-shade{background:linear-gradient(90deg,rgba(9,10,13,.9),rgba(9,10,13,.58))}}
+@media(max-width:600px){.home-photo-content{width:calc(100% - 32px);padding-block:12px}.home-photo-content h2{font-size:clamp(42px,11vw,64px)}.home-photo-content p{margin:20px 0;font-size:16px}.home-photo-content .hero-actions{flex-wrap:wrap}.home-photo-content .hero-actions .btn{flex:0 1 auto}.home-slider-controls{gap:8px}.home-slider-dots{gap:0}.home-slider-dots button{width:26px}.home-slider-dots button span{width:16px}.home-slider-dots button.is-current span{width:22px}.home-slider-buttons{gap:5px}.home-slider-controls .home-slider-buttons button{width:36px;height:36px}.home-slider-count{margin:0}}
+@media(max-width:360px){.home-slider-count{display:none}}
+@media(prefers-reduced-motion:reduce){.home-hero-slide.is-active .home-photo-animate{animation:none}}
