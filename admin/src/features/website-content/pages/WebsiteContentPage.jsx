@@ -56,10 +56,16 @@ export default function WebsiteContentPage(){
   <div className="cms-tabs" aria-label="Website pages">{pages.map(([key,label])=><button key={key} type="button" aria-pressed={page===key} className={page===key?'active':''} disabled={busy} onClick={()=>select(key)}>{label}</button>)}</div>
   {error&&<div role="alert" className="cms-notice cms-error">{error}</div>}
   {notice&&<div role="status" className="cms-notice">{notice}</div>}
-  <section className="panel cms-panel"><div className="cms-toolbar"><div><h2><Globe size={20}/> {pages.find(([key])=>key===page)?.[1]}</h2><p>{record?(dirty?'Unsaved edits':record.hasDraft?'Unpublished draft':record.publishedAt?'Published':'Using original content'):'Content editor'}</p></div><button className="secondary" type="button" disabled={busy||loading} onClick={refresh}><RefreshCw size={15}/> Reload</button></div>
-  {loading?<p>Loading content…</p>:record?<><ContentActions position="top" {...actionProps}/>
+  <section className="panel cms-panel"><div className="cms-toolbar"><div><h2><Globe size={20}/> {pages.find(([key])=>key===page)?.[1]}</h2><p>{record?(dirty?'Unsaved edits':record.hasDraft?'Unpublished draft':record.publishedAt?'Published':'Using original content'):'Content editor'}</p></div>{!record&&<button className="secondary" type="button" disabled={busy||loading} onClick={refresh}><RefreshCw size={15}/> Reload</button>}</div>
+  {loading?<p>Loading content…</p>:record?<>
+  <div className="cms-command-bar" role="group" aria-label="Website content tools">
+   <div className="cms-search"><Search size={16} aria-hidden="true"/><input aria-label="Search content fields" placeholder="Find a heading, description or image…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+   <div className="cms-command-buttons">
+    <button className="secondary" type="button" disabled={busy||loading} onClick={refresh}><RefreshCw size={15}/> Reload</button>
+    <ContentActions position="top" {...actionProps}/>
+   </div>
+  </div>
   <p className="cms-action-note">Save, publish and restore apply to the entire selected page, including edits in other sections.</p>
-  <div className="cms-search"><Search size={16}/><input aria-label="Search content fields" placeholder="Find a heading, description or image…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
   <div className="cms-workspace">
    <nav className="cms-section-nav" aria-label="Content sections">
     <div className="cms-section-nav-heading">Sections <span>{grouped.length}</span></div>
