@@ -21,7 +21,7 @@ test('industry gallery includes eight existing sectors and one bundled generated
 test('responsive industry image tiles use uncropped 16:9 scenes in proper sprite positions',()=>{
   const page=read('../src/pages/IndustriesPage.jsx');
   const css=read('../src/styles/industry-images.css');
-  assert.match(page,/backgroundPosition:\x60\$\{scene\.col\*50\}% \$\{scene\.row\*100\}%\x60/);
+  assert.match(page,/backgroundPosition:image\?'center':\x60\$\{scene\.col\*50\}% \$\{scene\.row\*100\}%\x60/);
   assert.match(css,/background-size:\s*300% 200%/);
   assert.match(css,/aspect-ratio:\s*16 \/ 9/);
   assert.match(css,/@media \(max-width: 600px\)/);

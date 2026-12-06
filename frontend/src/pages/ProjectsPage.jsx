@@ -54,7 +54,7 @@ export default function ProjectsPage() {
       </div>
       <div className="container project-grid project-poster-grid">
         {filtered.map((project, i) => (
-          <Reveal key={project[0]} delay={Math.min(i * 0.02, 0.12)}>
+          <Reveal key={i+'-'+project[2]} delay={Math.min(i * 0.02, 0.12)}>
             <motion.article className="project-card" layout whileHover={{ y: -4 }}>
               <a
                 className="project-poster-link"

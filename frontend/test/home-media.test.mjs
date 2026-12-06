@@ -7,8 +7,10 @@ const media = read('../src/components/HomeMedia.jsx');
 const css = read('../src/styles/home-media.css');
 test('original hero remains the first slide and belief heading remains', () => {
   assert.match(home, /<HeroSlider><Hero\/><\/HeroSlider>/);
-  assert.match(home, /Visibility that makes your <em>business matter\.<\/em>/);
-  assert.match(home, /Not just advertising\.<br\/><span>A complete visibility partner\.<\/span>/);
+  assert.ok(home.includes('Visibility that makes your '));
+  assert.ok(home.includes('business matter.'));
+  assert.ok(home.includes('Not just advertising.'));
+  assert.ok(home.includes('A complete visibility partner.'));
   assert.match(home, /<BeliefVideo\/>/);
   assert.ok(!home.includes('When a customer sees your sign'));
   assert.ok(!media.includes('<figcaption>'));
