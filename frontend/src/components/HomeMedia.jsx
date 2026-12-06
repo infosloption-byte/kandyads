@@ -1,3 +1,4 @@
+import { useCms } from '../data/website-content';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
@@ -28,6 +29,9 @@ function PhotoSlide({ slide }) {
 }
 
 export function HeroSlider({ children }) {
+  const cms=useCms();
+  const managedSlides=slides.map((slide,i)=>({...slide,...Object.fromEntries(['label','title','accent','description','cta','image'].map(k=>[k,cms('home.slides.'+i+'.'+k,slide[k])]))}));
+  const labels=['Kandy Ads introduction',...managedSlides.map(slide=>slide.label)];
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [slideFocused, setSlideFocused] = useState(false);
@@ -48,7 +52,7 @@ export function HeroSlider({ children }) {
       onFocusCapture={() => setSlideFocused(true)}
       onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setSlideFocused(false); }}>
       <div className={'home-hero-slide' + (active === 0 ? ' is-active' : '')} role="group" aria-roledescription="slide" aria-label={'1 of ' + labels.length + ': ' + labels[0]} aria-hidden={active !== 0} inert={active !== 0}>{children}</div>
-      {slides.map((slide, index) => <div key={slide.label} className={'home-hero-slide' + (active === index + 1 ? ' is-active' : '')} role="group" aria-roledescription="slide" aria-label={(index + 2) + ' of ' + labels.length + ': ' + slide.label} aria-hidden={active !== index + 1} inert={active !== index + 1}><PhotoSlide slide={slide}/></div>)}
+      {managedSlides.map((slide, index) => <div key={index} className={'home-hero-slide' + (active === index + 1 ? ' is-active' : '')} role="group" aria-roledescription="slide" aria-label={(index + 2) + ' of ' + labels.length + ': ' + slide.label} aria-hidden={active !== index + 1} inert={active !== index + 1}><PhotoSlide slide={slide}/></div>)}
     </div>
     <div className="container home-slider-controls">
       <div className="home-slider-dots" aria-label="Choose a slide">
@@ -65,11 +69,15 @@ export function HeroSlider({ children }) {
 }
 
 export function BeliefVideo() {
+  const cms=useCms();
+  const videoUrl=cms("home.video.url", "/media/kandyads-concept-showreel.webm");
+  const poster=cms("home.video.poster", signage);
   const [failed, setFailed] = useState(false);
+  useEffect(()=>setFailed(false),[videoUrl]);
   return <figure className="home-belief-video" aria-label="Advertising capabilities concept showreel">
-    {failed ? <img className="home-belief-poster" src={signage} alt="Advertising and signage concept"/> :
-      <video controls playsInline preload="none" poster={signage} aria-label="Kandy Ads advertising concept showreel" onError={() => setFailed(true)}>
-        <source src="/media/kandyads-concept-showreel.webm" type="video/webm" onError={() => setFailed(true)}/>
+    {failed ? <img className="home-belief-poster" src={poster} alt="Advertising and signage concept"/> :
+      <video key={videoUrl} controls playsInline preload="none" poster={poster} aria-label="Kandy Ads advertising concept showreel" onError={() => setFailed(true)}>
+        <source src={videoUrl} onError={() => setFailed(true)}/>
         Your browser does not support HTML video.
       </video>}
   </figure>;

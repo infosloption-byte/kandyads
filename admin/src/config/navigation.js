@@ -48,6 +48,7 @@ export const navigationGroups = [
     label: 'ADMIN',
     items: [
       ['Reports', '/reports', 'reports.read'],
+      ['Website Management', '/website-content', 'settings.write'],
       ['Settings', '/settings', 'settings.write'],
       ['Workflows', '/settings/workflows', 'settings.write'],
     ],

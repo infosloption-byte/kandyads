@@ -11,6 +11,7 @@ const projectAssets = import.meta.glob('../assets/*.{png,jpg,jpeg,webp,avif}', {
 
 export function resolveProjectImage(filename) {
   if (typeof filename !== 'string' || filename.length === 0) return fallbackImage;
+  if (/^https:\/\//i.test(filename) || /^\/(?!\/)/.test(filename)) return filename;
   return projectAssets[`../assets/${filename}`] || fallbackImage;
 }
 

@@ -1,7 +1,7 @@
+import { useCms, useSiteContent } from '../data/website-content';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Zap, Truck, MapPin, PenTool, Factory, Sparkles } from 'lucide-react';
-import { services } from '../site-data';
 import signageImage from '../assets/services/signage.webp';
 import vehicleImage from '../assets/services/vehicle-branding.webp';
 import outdoorImage from '../assets/services/outdoor-advertising.webp';
@@ -26,7 +26,7 @@ function ServiceWorkPreview({ service }) {
   return (
     <span className="service-row-visual">
       <img
-        src={serviceImages[service.slug]}
+        src={service.image || serviceImages[service.slug]}
         alt={`AI-generated illustration of ${service.title.toLowerCase()} services`}
         loading="lazy"
         decoding="async"
@@ -36,12 +36,15 @@ function ServiceWorkPreview({ service }) {
 }
 
 export default function ServicesPage() {
+  const cms=useCms();
+  const { services }=useSiteContent();
+
   return (
     <Site>
       <SectionHero
-        kicker="SERVICES"
-        title="Every surface is a chance to be remembered."
-        text="From one signboard to a complete rollout, Kandy Ads connects creative direction, production and installation through one accountable team."
+        kicker={cms("services.ServicesPage.hero.kicker", "SERVICES")}
+        title={cms("services.ServicesPage.hero.title", "Every surface is a chance to be remembered.")}
+        text={cms("services.ServicesPage.hero.text", "From one signboard to a complete rollout, Kandy Ads connects creative direction, production and installation through one accountable team.")}
       />
       <section className="container service-list" aria-label="Our six services">
         {services.map((service, index) => {
@@ -64,19 +67,19 @@ export default function ServicesPage() {
         })}
       </section>
       <section className="container service-detail-strip">
-        <SectionTag>HOW WE THINK</SectionTag>
-        <h2>We recommend the format around the business — not the other way around.</h2>
-        <p>Location, viewing distance, material, lighting, customer flow, access and installation conditions all shape the right advertising solution.</p>
+        <SectionTag>{cms("services.ServicesPage.copy.01", "HOW WE THINK")}</SectionTag>
+        <h2>{cms("services.ServicesPage.copy.02", "We recommend the format around the business — not the other way around.")}</h2>
+        <p>{cms("services.ServicesPage.copy.03", "Location, viewing distance, material, lighting, customer flow, access and installation conditions all shape the right advertising solution.")}</p>
       </section>
       <section className="final-cta-wrap">
         <div className="container">
           <section className="lead-cta">
             <div>
-              <SectionTag light>START A PROJECT</SectionTag>
-              <h2>Need one service or the whole system?</h2>
-              <p>Let's work from the brief and build the right visibility package.</p>
+              <SectionTag light>{cms("services.ServicesPage.copy.04", "START A PROJECT")}</SectionTag>
+              <h2>{cms("services.ServicesPage.copy.05", "Need one service or the whole system?")}</h2>
+              <p>{cms("services.ServicesPage.copy.06", "Let's work from the brief and build the right visibility package.")}</p>
             </div>
-            <PrimaryCTA>Get a Quote</PrimaryCTA>
+            <PrimaryCTA>{cms("services.ServicesPage.copy.07", "Get a Quote")}</PrimaryCTA>
           </section>
         </div>
       </section>
