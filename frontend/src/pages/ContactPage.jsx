@@ -37,6 +37,7 @@ export default function ContactPage(){
         <p className="form-note">{cms("contact.ContactPage.copy.22", "Your enquiry is securely sent to the Kandy Ads lead pipeline. Source and campaign parameters are retained when present.")}</p>
       </form>
     </section>
+    <section className="container contact-map" style={{marginBlock:'36px'}}><SectionTag>FIND US</SectionTag><h2>Our location</h2><iframe title="Kandy Ads office location" src={'https://maps.google.com/maps?q='+encodeURIComponent(contactInfo.addresses[0]+', Sri Lanka')+'&output=embed'} loading="lazy" referrerPolicy="no-referrer-when-downgrade" style={{width:'100%',height:'clamp(280px,40vw,440px)',border:0,borderRadius:8}} allowFullScreen/><a className="text-link" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(contactInfo.addresses[0]+', Sri Lanka')} target="_blank" rel="noopener noreferrer">Open in Google Maps <ArrowUpRight size={16}/></a></section>
     <section className="container contact-bottom"><div><SectionTag>{cms("contact.ContactPage.copy.23", "NOT SURE WHERE TO START?")}</SectionTag><h2>{cms("contact.ContactPage.copy.24", "Use the ")}<span>{cms("contact.ContactPage.copy.25", "quick estimator.")}</span></h2><p>{cms("contact.ContactPage.copy.26", "Get a rough planning range, then send the estimate to our team for review.")}</p></div><PrimaryCTA>{cms("contact.ContactPage.copy.27", "Get a Quote")}</PrimaryCTA></section>
   </Site>;
 }

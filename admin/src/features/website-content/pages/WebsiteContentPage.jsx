@@ -9,7 +9,7 @@ function Field({field,value,onChange,disabled}){
  const [picker,setPicker]=useState(false);
  const label=field.label;
  const props={value:value??'',onChange:event=>onChange(event.target.value),disabled,maxLength:field.kind==='text'?5000:2048};
- const long=field.kind==='text'&&(field.defaultValue.length>100);
+ const long=field.kind==='text'&&(field.long||field.defaultValue.length>100);
  if(field.kind==='media'){
   const kind=field.key==='home.video.url'?'video':'image';
   const preview=mediaUrl(value);
@@ -24,6 +24,29 @@ function Field({field,value,onChange,disabled}){
  
  {value!==field.defaultValue&&<button className="cms-reset-field" type="button" disabled={disabled} onClick={()=>onChange(field.defaultValue)}>Restore original field</button>}
  </label>;
+}
+function CollectionEditor({field,value,onChange,disabled}){
+ const items=JSON.parse(value||'[]');
+ const [selected,setSelected]=useState('');
+ const active=items.find(item=>item.slug===selected)||items[0];
+ const index=items.indexOf(active);
+ const commit=next=>onChange(JSON.stringify(next));
+ const change=(key,v)=>commit(items.map((item,i)=>i===index?{...item,[key]:v}:item));
+ const add=()=>{
+  const slug='item-'+crypto.randomUUID().slice(0,8);
+  const item={slug,...Object.fromEntries(field.collectionFields.map(([k,label,type])=>[k,type==='route'?'/services':k==='category'?'General':['title','name','label'].includes(k)?'New item':'']))};
+  commit([...items,item]);setSelected(slug);
+ };
+ const move=delta=>{const next=[...items];const target=index+delta;if(target<0||target>=items.length)return;[next[index],next[target]]=[next[target],next[index]];commit(next)};
+ return <div className="cms-collection">
+  <div className="cms-collection-head"><p>{items.length} entries · Changes apply when the page is published.</p><button type="button" className="primary" disabled={disabled||items.length>=100} onClick={add}>+ Add item</button></div>
+  <div className="cms-collection-list" aria-label={field.label+' entries'}>{items.map((item,i)=><button type="button" key={item.slug} aria-pressed={active?.slug===item.slug} className={'cms-collection-item'+(active?.slug===item.slug?' active':'')} disabled={disabled} onClick={()=>setSelected(item.slug)}>{i+1}. {item.title||item.name||item.label||'Untitled'}</button>)}</div>
+  {active?<div className="cms-collection-detail">
+   <div className="cms-collection-controls"><strong>{active.title||active.name||active.label}</strong><button type="button" className="secondary" disabled={disabled||index===0} onClick={()=>move(-1)}>Move up</button><button type="button" className="secondary" disabled={disabled||index===items.length-1} onClick={()=>move(1)}>Move down</button><button type="button" className="secondary" disabled={disabled} onClick={()=>{if(window.confirm('Remove this entry from the draft? The public website changes only after publishing.')){commit(items.filter((_,i)=>i!==index));setSelected('')}}}>Remove</button></div>
+   <p className="cms-collection-slug">Stable URL identifier: <code>{active.slug}</code></p>
+   <div className="cms-fields">{field.collectionFields.map(([key,label,type])=>type==='route'?<label key={key} className="cms-field"><span>{label}</span><select disabled={disabled} value={active[key]} onChange={e=>change(key,e.target.value)}>{['/services','/projects','/contact','/quote','/about','/industries','/process'].map(route=><option key={route} value={route}>{route}</option>)}</select></label>:<Field key={active.slug+'-'+key} field={{key:field.key+'.'+key,label,kind:type==='media'?'media':'text',defaultValue:JSON.parse(field.defaultValue).find(item=>item.slug===active.slug)?.[key]||'',long:['desc','description','detailDescription','deliverables','materials','result'].includes(key)}} value={active[key]} disabled={disabled} onChange={v=>change(key,v)}/>)}</div>
+  </div>:<p className="cms-empty">No entries. Add an item to begin.</p>}
+ </div>;
 }
 function ContentActions({position,busy,dirty,hasDraft,onRestore,onSave}){
  return <div className={'cms-actions cms-actions--'+position} role="group" aria-label={position==='top'?'Top page actions':'Bottom page actions'}>
@@ -75,11 +98,11 @@ export default function WebsiteContentPage(){
    <div className="cms-search"><Search size={16} aria-hidden="true"/><input aria-label="Search content fields" placeholder="Find a heading, description or image…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
    <div className="cms-command-buttons">
     <button className="secondary" type="button" disabled={busy||loading} onClick={refresh}><RefreshCw size={15}/> Reload</button>
-    <ContentActions position="top" {...actionProps}/>
+    {page!=='process'&&<ContentActions position="top" {...actionProps}/>}
    </div>
   </div>
-  <p className="cms-action-note">Save, publish and restore apply to the entire selected page, including edits in other sections.</p>
-  <div className="cms-workspace">
+  <p className="cms-action-note">{page==='process'?'The Process page is static and has no editable content.':'Save, publish and restore apply to the entire selected page, including edits in other sections.'}</p>
+  {page!=='process'&&<div className="cms-workspace">
    <nav className="cms-section-nav" aria-label="Content sections">
     <div className="cms-section-nav-heading">Sections <span>{grouped.length}</span></div>
     {grouped.map(([name,fields])=>{
@@ -92,10 +115,10 @@ export default function WebsiteContentPage(){
    </nav>
    <div className="cms-section-editor">
     {activeSection?<><div className="cms-section-heading"><h3>{activeSection[0]}</h3><span>{activeSection[1].length} {activeSection[1].length===1?'field':'fields'}</span></div>
-    <div className="cms-fields">{activeSection[1].map(field=><Field key={field.key} field={field} value={values[field.key]} disabled={busy} onChange={value=>setValues(v=>({...v,[field.key]:value}))}/>)}</div></>:<p className="cms-empty">No matching fields. Try another search.</p>}
+    <div className={'cms-fields'+(activeSection[1].some(f=>f.kind==='collection')?' cms-fields--collection':'')}>{activeSection[1].map(field=>{const Editor=field.kind==='collection'?CollectionEditor:Field;return <Editor key={field.key} field={field} value={values[field.key]} disabled={busy} onChange={value=>setValues(v=>({...v,[field.key]:value}))}/>})}</div></>:<p className="cms-empty">No matching fields. Try another search.</p>}
    </div>
-  </div>
-  <ContentActions position="bottom" {...actionProps}/></>:<p>Unable to load the content editor. Reload after checking the API and database migration.</p>}
+  </div>}
+  {page!=='process'&&<ContentActions position="bottom" {...actionProps}/>}</>:<p>Unable to load the content editor. Reload after checking the API and database migration.</p>}
   </section>
  </div>;
 }

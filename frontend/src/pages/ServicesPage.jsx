@@ -26,8 +26,8 @@ function ServiceWorkPreview({ service }) {
   return (
     <span className="service-row-visual">
       <img
-        src={service.image || serviceImages[service.slug]}
-        alt={`AI-generated illustration of ${service.title.toLowerCase()} services`}
+        src={service.image || serviceImages[service.slug] || signageImage}
+        alt={`Illustration of ${service.title.toLowerCase()} services`}
         loading="lazy"
         decoding="async"
       />
@@ -46,9 +46,9 @@ export default function ServicesPage() {
         title={cms("services.ServicesPage.hero.title", "Every surface is a chance to be remembered.")}
         text={cms("services.ServicesPage.hero.text", "From one signboard to a complete rollout, Kandy Ads connects creative direction, production and installation through one accountable team.")}
       />
-      <section className="container service-list" aria-label="Our six services">
+      <section className="container service-list" aria-label="Our services">
         {services.map((service, index) => {
-          const Icon = icons[index];
+          const Icon = icons[index%icons.length];
           return (
             <Reveal key={service.slug} delay={index * 0.04}>
               <Link className="service-row service-row--with-image" to={`/services/${service.slug}`}>

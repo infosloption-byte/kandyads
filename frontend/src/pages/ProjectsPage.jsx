@@ -1,5 +1,6 @@
 import { useCms, useSiteContent } from '../data/website-content';
 import React, { useState } from 'react';
+import {Link} from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import ProjectImage, { resolveProjectImage } from '../components/ProjectImage';
@@ -40,7 +41,7 @@ export default function ProjectsPage() {
           <SectionTag>{cms("projects.ProjectsPage.copy.01", "SELECTED WORK")}</SectionTag>
           <h2>{cms("projects.ProjectsPage.copy.02", "Built for the places people actually see.")}</h2>
         </div>
-        <p>{cms("projects.ProjectsPage.copy.03", "Use the filters to browse the capabilities represented in our supplied project portfolio. Each project can later become a full case study with scope, materials, location and results. ")}</p>
+        <p>{cms("projects.ProjectsPage.copy.03", "Use the filters to browse the capabilities represented in our supplied project portfolio. Select a project to explore the available details and imagery. ")}</p>
       </section>
       <div className="container filters">
         {categories.map((category) => (
@@ -57,21 +58,15 @@ export default function ProjectsPage() {
       </div>
       <div className="container project-grid project-poster-grid">
         {filtered.map((project, i) => (
-          <Reveal key={i+'-'+project[2]} delay={Math.min(i * 0.02, 0.12)}>
+          <Reveal key={project[4]} delay={Math.min(i * 0.02, 0.12)}>
             <motion.article className="project-card" layout whileHover={{ y: -4 }}>
-              <a
-                className="project-poster-link"
-                href={resolveProjectImage(project[2])}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`View full ${project[0]} portfolio image`}
-              >
+              <Link className="project-poster-link" to={'/projects/'+project[4]} aria-label={'View '+project[0]+' project details'}>
                 <ProjectImage filename={project[2]} alt={`${project[0]} — Kandy Ads portfolio examples`} />
-              </a>
+              </Link>
               <div>
                 <span>{project[1]}</span>
-                <h3>{project[0]}</h3>
-                <p>{cms("projects.ProjectsPage.copy.04", "Click the image to view the full project collage.")}</p>
+                <h3><Link to={'/projects/'+project[4]}>{project[0]}</Link></h3>
+                <p>{cms("projects.ProjectsPage.copy.04", "View project details.")}</p>
                 <ArrowUpRight className="project-card-arrow" aria-hidden="true" />
               </div>
             </motion.article>

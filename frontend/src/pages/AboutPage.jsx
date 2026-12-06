@@ -27,9 +27,9 @@ export default function AboutPage() {
       <div><p>{cms("about.AboutPage.copy.09", "Our story is reflected in the breadth of work we take on: signage and signboards, commercial branding, vehicle graphics, outdoor advertising, printing and event displays.")}</p><p>{cms("about.AboutPage.copy.10", "As business requirements expand from a single location to larger campaigns, the need remains the same: thoughtful design backed by practical production and dependable coordination.")}</p></div>
     </div></section>
     <section className="container about-capabilities" aria-labelledby="about-capabilities-title">
-      <div className="about-section-heading"><div><SectionTag>{cms("about.AboutPage.copy.11", "WHAT WE CAN DO")}</SectionTag><h2 id="about-capabilities-title">{cms("about.AboutPage.copy.12", "One partner. Six connected capabilities.")}</h2></div><p>{cms("about.AboutPage.copy.13", "We work across the environments where your brand needs to be seen—from the street to the storefront, the vehicle to the exhibition floor.")}</p></div>
+      <div className="about-section-heading"><div><SectionTag>{cms("about.AboutPage.copy.11", "WHAT WE CAN DO")}</SectionTag><h2 id="about-capabilities-title">{cms("about.AboutPage.copy.12", "One partner. Connected capabilities.")}</h2></div><p>{cms("about.AboutPage.copy.13", "We work across the environments where your brand needs to be seen—from the street to the storefront, the vehicle to the exhibition floor.")}</p></div>
       <div className="about-capability-grid">{services.map((service,i)=>{
-        const Icon=capabilityIcons[i];
+        const Icon=capabilityIcons[i%capabilityIcons.length];
         return <Reveal key={service.slug} delay={Math.min(i*.04,.12)}><Link to={'/services/'+service.slug} className="about-capability-card"><div className="about-capability-card-top"><span>0{i+1}</span><Icon size={23} strokeWidth={1.6} aria-hidden="true"/></div><h3>{service.title}</h3><p>{service.desc}</p><span className="about-capability-more">{cms("about.AboutPage.copy.14", "Explore this service ")}<ArrowUpRight size={16}/></span></Link></Reveal>;
       })}</div>
     </section>
