@@ -33,7 +33,7 @@ function CollectionEditor({field,value,onChange,disabled}){
  const commit=next=>onChange(JSON.stringify(next));
  const change=(key,v)=>commit(items.map((item,i)=>i===index?{...item,[key]:v}:item));
  const add=()=>{
-  const slug='item-'+crypto.randomUUID().slice(0,8);
+  const slug=field.key.split('.').at(-1).replace(/s$/,'')+'-'+crypto.randomUUID().slice(0,8);
   const item={slug,...Object.fromEntries(field.collectionFields.map(([k,label,type])=>[k,type==='route'?'/services':k==='category'?'General':['title','name','label'].includes(k)?'New item':'']))};
   commit([...items,item]);setSelected(slug);
  };
@@ -43,7 +43,7 @@ function CollectionEditor({field,value,onChange,disabled}){
   <div className="cms-collection-list" aria-label={field.label+' entries'}>{items.map((item,i)=><button type="button" key={item.slug} aria-pressed={active?.slug===item.slug} className={'cms-collection-item'+(active?.slug===item.slug?' active':'')} disabled={disabled} onClick={()=>setSelected(item.slug)}>{i+1}. {item.title||item.name||item.label||'Untitled'}</button>)}</div>
   {active?<div className="cms-collection-detail">
    <div className="cms-collection-controls"><strong>{active.title||active.name||active.label}</strong><button type="button" className="secondary" disabled={disabled||index===0} onClick={()=>move(-1)}>Move up</button><button type="button" className="secondary" disabled={disabled||index===items.length-1} onClick={()=>move(1)}>Move down</button><button type="button" className="secondary" disabled={disabled} onClick={()=>{if(window.confirm('Remove this entry from the draft? The public website changes only after publishing.')){commit(items.filter((_,i)=>i!==index));setSelected('')}}}>Remove</button></div>
-   <p className="cms-collection-slug">Stable URL identifier: <code>{active.slug}</code></p>
+   {['services.collection.services','projects.collection.projects'].includes(field.key)&&<p className="cms-collection-slug">Public URL: <code>/{field.key.split('.')[0]}/{active.slug}</code></p>}
    <div className="cms-fields">{field.collectionFields.map(([key,label,type])=>type==='route'?<label key={key} className="cms-field"><span>{label}</span><select disabled={disabled} value={active[key]} onChange={e=>change(key,e.target.value)}>{['/services','/projects','/contact','/quote','/about','/industries','/process'].map(route=><option key={route} value={route}>{route}</option>)}</select></label>:<Field key={active.slug+'-'+key} field={{key:field.key+'.'+key,label,kind:type==='media'?'media':'text',defaultValue:JSON.parse(field.defaultValue).find(item=>item.slug===active.slug)?.[key]||'',long:['desc','description','detailDescription','deliverables','materials','result'].includes(key)}} value={active[key]} disabled={disabled} onChange={v=>change(key,v)}/>)}</div>
   </div>:<p className="cms-empty">No entries. Add an item to begin.</p>}
  </div>;

@@ -792,6 +792,7 @@ export function parseCollection(key:string,value:string):Values[]{
   for(const [k,label,type] of spec.fields){
    const v=item[k];if(typeof v!=='string'||v.length>(type==='media'?2048:5000))throw Error(label+' is invalid');
    if(['title','name','label','category'].includes(k)&&!v.trim())throw Error(label+' is required');
+   if(k==='category'&&name==='projects'&&v.trim().toLowerCase()==='all')throw Error('All is reserved for the project filter.');
    if(type==='route'&&!['/services','/projects','/contact','/quote','/about','/industries','/process'].includes(v))throw Error('Select a valid page destination');
    if(type==='media'&&v){
     const original=spec.items.find(x=>x.slug===item.slug)?.[k];
@@ -801,7 +802,7 @@ export function parseCollection(key:string,value:string):Values[]{
    }
   }
  }
- return items;
+ return items.map(item=>Object.fromEntries(['slug',...spec.fields.map(f=>f[0])].map(k=>[k,item[k]])));
 }
 export function collectionMedia(key:string,value:string){
  const name=Object.keys(specs).find(n=>collectionKey(n)===key);

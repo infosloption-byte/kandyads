@@ -7,7 +7,7 @@ import { portfolio } from '../src/site-data.js';
 
 const root = fileURLToPath(new URL('../src/', import.meta.url));
 const projectPath = resolve(root, 'assets');
-const projectPages = ['pages/ProjectsPage.jsx', 'pages/ServiceDetailPage.jsx', 'pages/AboutPage.jsx'];
+const projectPages = ['pages/ProjectsPage.jsx', 'pages/ServiceDetailPage.jsx', 'pages/ProjectDetailPage.jsx'];
 
 test('all 19 portfolio entries point to actual bundled source images', () => {
   assert.equal(portfolio.length, 19);
@@ -53,7 +53,8 @@ test('Projects page preserves whole portfolio images and allows full-size viewin
   const page = readFileSync(resolve(root, 'pages/ProjectsPage.jsx'), 'utf8');
   const css = readFileSync(resolve(root, 'styles/project-gallery.css'), 'utf8');
   assert.ok(page.includes('project-grid project-poster-grid'));
-  assert.ok(page.includes('href={resolveProjectImage(project[2])}'));
+  assert.ok(page.includes("to={'/projects/'+project[4]}"));
+  assert.ok(readFileSync(resolve(root,'pages/ProjectDetailPage.jsx'),'utf8').includes('href={resolveProjectImage(project.image)}'));
   assert.match(css, /\.project-grid\.project-poster-grid \.project-card img\s*\{[^}]*object-fit:\s*contain/s);
   assert.match(css, /\.project-grid\.project-poster-grid \.project-card img\s*\{[^}]*aspect-ratio:\s*auto/s);
   assert.match(css, /@media \(max-width: 900px\)/);

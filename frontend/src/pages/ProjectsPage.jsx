@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import {Link} from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
-import ProjectImage, { resolveProjectImage } from '../components/ProjectImage';
+import ProjectImage from '../components/ProjectImage';
 import { Site, SectionHero, Reveal, SectionTag, PrimaryCTA } from '../site-shell';
 import '../styles/project-gallery.css';
 
@@ -41,7 +41,7 @@ export default function ProjectsPage() {
           <SectionTag>{cms("projects.ProjectsPage.copy.01", "SELECTED WORK")}</SectionTag>
           <h2>{cms("projects.ProjectsPage.copy.02", "Built for the places people actually see.")}</h2>
         </div>
-        <p>{cms("projects.ProjectsPage.copy.03", "Use the filters to browse the capabilities represented in our supplied project portfolio. Select a project to explore the available details and imagery. ")}</p>
+        <p>{cms("projects.ProjectsPage.copy.03", "Use the filters to browse our project portfolio. Select a project to explore the available details and imagery.")}</p>
       </section>
       <div className="container filters">
         {categories.map((category) => (

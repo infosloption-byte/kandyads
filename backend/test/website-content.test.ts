@@ -36,7 +36,7 @@ test('website content: public reads, permissions, draft isolation, publication a
  const pages=['home','about','services','projects','industries','process','contact'];
  for(const page of pages){
   const r=await request('GET','/api/v1/website-content/'+page);
-  assert.equal(r.statusCode,200,r.body);assert.ok(r.json().data.fields.length>0);
+  assert.equal(r.statusCode,200,r.body);assert.equal(r.json().data.fields.length>0,page!=='process');
  }
  const initial=await request('GET',path);assert.equal(initial.statusCode,200,initial.body);
  const data=initial.json().data;
@@ -45,8 +45,10 @@ test('website content: public reads, permissions, draft isolation, publication a
  const value='CMS integration test '+Date.now();
  const invalid=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,'contact.email.0':'bad'}});
  assert.equal(invalid.statusCode,400);
- const unsafe=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,'home.video.url':'javascript:alert(1)'}});
+ const slides=JSON.parse(data.draft['home.collection.slides']);
+ const unsafe=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,'home.collection.slides':JSON.stringify([{...slides[0],image:'javascript:alert(1)'}])}});
  assert.equal(unsafe.statusCode,400);
+ const staticWrite=await request('PUT','/api/v1/website-content/process',{revision:0,action:'save',values:{}});assert.equal(staticWrite.statusCode,403);
  const draft=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,[key]:value}});
  assert.equal(draft.statusCode,200,draft.body);assert.equal(draft.json().data.hasDraft,true);
  assert.equal((await request('GET',publicPath,undefined,'')).json().data[key],beforeValue);

@@ -4,24 +4,26 @@ import { CONTACT_DETAILS as contactDefaults } from './contact-details';
 import {resolveWebsiteMedia} from './media-url';
 import {collectionDefaults} from './collection-defaults';
 const API=import.meta.env.VITE_API_URL || (import.meta.env.DEV?'http://localhost:4000/api/v1':'');
-const ContentContext=createContext({});
+const ContentContext=createContext({content:{},loading:false});
 export function WebsiteContentProvider({children}){
  const [content,setContent]=useState({});
+ const [loading,setLoading]=useState(Boolean(API));
  useEffect(()=>{
   const api=import.meta.env.VITE_API_URL || (import.meta.env.DEV?'http://localhost:4000/api/v1':'');
   if(!api)return;
+  let canceled=false;
   const controller=new AbortController();
   const timer=window.setTimeout(()=>controller.abort(),5000);
   fetch(api.replace(/\/$/,'')+'/public/website-content',{signal:controller.signal,cache:'no-store'})
    .then(r=>{if(!r.ok)throw Error('CMS unavailable');return r.json()})
    .then(r=>{if(r.data&&typeof r.data==='object'&&!Array.isArray(r.data))setContent(r.data)})
-   .catch(()=>{}).finally(()=>window.clearTimeout(timer));
-  return()=>{window.clearTimeout(timer);controller.abort()};
+   .catch(()=>{}).finally(()=>{window.clearTimeout(timer);if(!canceled)setLoading(false)});
+  return()=>{canceled=true;window.clearTimeout(timer);controller.abort()};
  },[]);
- return <ContentContext.Provider value={content}>{children}</ContentContext.Provider>;
+ return <ContentContext.Provider value={{content,loading}}>{children}</ContentContext.Provider>;
 }
 export function useCms(){
- const content=useContext(ContentContext);
+ const {content}=useContext(ContentContext);
  return (key,fallback)=>{
   if(!(/^home\.HomePage\.copy\.(0[1-9]|10|11)$/.test(key)||key==='about.result.image'||/^contact\.(phone|email|address)\.\d+$/.test(key)||key==='contact.whatsapp'))return fallback;
   if(!Object.hasOwn(content,key)||typeof content[key]!=='string'||!content[key].trim())return fallback;
@@ -32,8 +34,9 @@ export function useCms(){
   return lead||trail?lead+value.trim()+trail:value;
  };
 }
+export function useContentLoading(){return useContext(ContentContext).loading;}
 export function useCollection(name){
- const content=useContext(ContentContext);
+ const {content}=useContext(ContentContext);
  const page=['slides','brands'].includes(name)?'home':name;
  const original=collectionDefaults[name]||[];
  let entries=original;

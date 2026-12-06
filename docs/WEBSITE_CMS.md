@@ -1,19 +1,21 @@
 # Website CMS
-This phase adds Website Management to the Admin menu using the existing settings.write permission. The backend additionally checks the active user's current permission in the database. All seven pages keep their JSX layout; existing copy is the fallback if the API is unavailable.
+The Website Management module uses the existing settings.write permission and database-backed active-user checks. Scope is restricted to the customer's approved content areas.
+
+- Home: original hero copy, additional slides (add/edit/remove/reorder), and brand partners (add/edit/remove/reorder). Other copy and the homepage video are static.
+- About: result image only. Shared capability cards follow the Services collection.
+- Services: collection with title, tagline, summary, image, detail heading, description, deliverables and related project category. Each entry has a stable route.
+- Projects: collection with title, category, cover image, description, location, materials/scope and result, and individual detail routes.
+- Industries: collection with title, description and image.
+- Process: static, with no editable fields.
+- Contact: phone numbers, WhatsApp, email addresses and addresses. Map query follows the primary address; verify Google Maps location accuracy.
+
+No new table is required for collections: each collection is JSON stored inside the existing draft and published page records. Existing editable collection overrides are carried forward from the old fixed fields when no new collection has been saved. Retired text/video overrides remain stored but are ignored by the public site and editor. Back up the database before deployment. Each entry has an immutable slug; new entries use a generated identifier. Removing entries from a draft does not affect public pages until published. Removed service/project URLs show not-found content. This change does not alter the operational service catalog, quote pricing or CRM projects.
 
 ## Local setup
-From backend/, after confirming DATABASE_URL points to the intended local database (never production):
-```powershell
-npx prisma db execute --schema prisma/schema.prisma --file prisma/migrations/20261206090000_website_content/migration.sql
-npm run build
-npm run dev
-```
-The SQL is additive and idempotent. Do not reset, seed or db push an existing database. Run frontend and admin using their existing npm run dev commands. Both need VITE_API_URL (default local API http://localhost:4000/api/v1). Add the actual frontend and admin development origins to CORS_ORIGIN.
+Ensure the existing WebsiteContent and WebsiteMedia migrations have been applied to the intended database. No additional migration for this scope change. Build and restart the backend, frontend and admin apps. Do not reset or seed an existing database.
 
 ## Editing
-Select a page, edit fields, save draft (not public) or publish. A revision check rejects concurrent edits. Reload before retrying a conflict. Restore defaults fills the form; save or publish to apply. Public endpoint returns published overrides only. Reload the public page to see published changes. The module edits existing fixed content slots; layout, service route slugs, icon structure, pricing and CRM records are not editable here. Media replacement uses direct HTTPS URLs or local public paths; hosting/upload and new collection entries are a later extension.
+Save draft privately, publish explicitly, or restore the original defaults for the entire page. A revision check rejects concurrent edits. Media selectors use existing library assets; archived media URLs remain accessible. New entries without a replacement image use an existing generic or bundled fallback. Project detail optional fields are blank until real information is entered.
 
 ## Production
-Apply the same reviewed SQL on the intended database after backup, then deploy API, Admin and public frontend. Configure production VITE_API_URL for both Vite apps. Never expose MySQL or secrets publicly.
-
-Content fields are grouped by section and searchable. In the current implementation, services, portfolio items, industries and slides have fixed slots; users can replace the text and image/video URLs but cannot add or remove slots. Business hours, vision and mission are not separate existing layout sections and have not been introduced as new layout elements.
+Deploy API and both Vite apps together after verifying local builds and publishing. Configure VITE_API_URL for both. Persistent media storage must be backed up with the database. See WEBSITE_MEDIA.md.

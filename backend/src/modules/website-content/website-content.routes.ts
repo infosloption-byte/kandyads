@@ -11,7 +11,7 @@ type Page=z.infer<typeof pageSchema>;
 type Values=Record<string,string>;
 type Row={page:string;revision:number;draftJson:string;publishedJson:string;updatedAt:Date;publishedAt:Date|null};
 const bodySchema=z.object({revision:z.number().int().nonnegative(),action:z.enum(['save','publish']),values:z.record(z.string(),z.string())}).strict();
-type Field={page:string;key:string;label:string;defaultValue:string;kind:string;group:string;collectionFields?:string[][]};
+type Field={page:string;key:string;label:string;defaultValue:string;kind:string;group:string;collectionFields?:import('./collections.js').CollectionField[]};
 const scalarFields:Field[]=catalog.filter(f=>/^home\.HomePage\.copy\.(0[1-9]|10|11)$/.test(f.key)||f.key==='about.result.image'||/^contact\.(phone|email|address)\.\d+$/.test(f.key)||f.key==='contact.whatsapp');
 const fields=(page:Page):Field[]=>[...scalarFields,...collectionFields].filter(field=>field.page===page);
 function effective(page:Page,values:Values){

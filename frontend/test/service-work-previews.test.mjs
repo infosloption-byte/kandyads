@@ -29,7 +29,7 @@ test('services use bundled Vite image imports rather than stale portfolio crops'
     assert.ok(jsx.includes(`../assets/services/${slug}.webp`), `Missing Vite import: ${slug}`);
   }
   assert.match(jsx, /<ServiceWorkPreview service={service} \/>/);
-  assert.match(jsx, /AI-generated illustration/);
+  assert.match(jsx, /Illustration of/);
   assert.doesNotMatch(jsx, /ProjectImage|serviceWorkPreviews|serviceWorkImageStyle|\/src\/assets\//);
 });
 

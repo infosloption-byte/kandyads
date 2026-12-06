@@ -7,12 +7,6 @@ import signage from '../assets/services/signage.webp';
 import vehicle from '../assets/services/vehicle-branding.webp';
 import retail from '../assets/services/retail-branding.webp';
 
-const slides = [
-  { label: 'Signage & signboards', image: signage, title: 'Make every location', accent: 'impossible to miss.', description: 'From illuminated signs to dimensional lettering, create a confident first impression that works day and night.', href: '/services', cta: 'Explore our services' },
-  { label: 'Vehicle branding', image: vehicle, title: 'Take your brand', accent: 'further.', description: 'Turn everyday journeys into opportunities to be seen with carefully designed vehicle graphics and wraps.', href: '/projects', cta: 'Explore our work' },
-  { label: 'Retail & commercial branding', image: retail, title: 'Make your space', accent: 'speak your brand.', description: 'Bring storefronts, interiors and customer touchpoints together with consistent design, production and installation.', href: '/services', cta: 'Explore our services' },
-];
-const labels = ['Kandy Ads introduction', ...slides.map(slide => slide.label)];
 const SLIDE_INTERVAL = 6000;
 
 function PhotoSlide({ slide }) {
@@ -29,7 +23,6 @@ function PhotoSlide({ slide }) {
 }
 
 export function HeroSlider({ children }) {
-  const cms=useCms();
   const entries=useCollection('slides');
   const managedSlides=entries.map(slide=>({...slide,image:slide.image||({signage, 'vehicle-branding':vehicle,'retail-branding':retail}[slide.slug]||signage)}));
   const labels=['Kandy Ads introduction',...managedSlides.map(slide=>slide.label)];
@@ -61,7 +54,7 @@ export function HeroSlider({ children }) {
         {labels.map((label, index) => <button key={index} type="button" className={active === index ? 'is-current' : ''} aria-label={'Slide ' + (index + 1) + ': ' + label} aria-current={active === index ? 'true' : undefined} onClick={() => select(index)}><span/></button>)}
       </div>
       <div className="home-slider-buttons">
-        <span className="home-slider-count" aria-hidden="true">0{active + 1} / 0{labels.length}</span>
+        <span className="home-slider-count" aria-hidden="true">{String(active+1).padStart(2,'0')} / {String(labels.length).padStart(2,'0')}</span>
         <button type="button" aria-label="Previous slide" onClick={() => select(active - 1)}><ChevronLeft/></button>
         <button type="button" aria-label={playing ? 'Pause slideshow' : 'Play slideshow'} onClick={() => setPlaying(value => !value)}>{playing ? <Pause/> : <Play/>}</button>
         <button type="button" aria-label="Next slide" onClick={() => select(active + 1)}><ChevronRight/></button>
