@@ -1,14 +1,27 @@
 import React, {useEffect,useMemo,useState} from 'react';
 import { Globe, Save, Send, RefreshCw, Search, ChevronRight } from 'lucide-react';
 import { api } from '../../../api';
+import { MediaPicker } from '../MediaLibrary';
+import { mediaUrl } from '../media-utils';
 import './website-content.css';
 const pages=[['home','Home'],['about','About'],['services','Services'],['projects','Projects'],['industries','Industries'],['process','Process'],['contact','Contact']];
 function Field({field,value,onChange,disabled}){
+ const [picker,setPicker]=useState(false);
  const label=field.label;
  const props={value:value??'',onChange:event=>onChange(event.target.value),disabled,maxLength:field.kind==='text'?5000:2048};
  const long=field.kind==='text'&&(field.defaultValue.length>100);
+ if(field.kind==='media'){
+  const kind=field.key==='home.video.url'?'video':'image';
+  const preview=mediaUrl(value);
+  return <div className="cms-media-field"><label className="cms-field"><span>{label}</span><input {...props} type="text" placeholder="Choose from library or enter a direct media URL"/></label>
+    {preview&&(kind==='video'?<video key={preview} className="cms-media-current" src={preview} controls playsInline preload="metadata"/>:<img key={preview} className="cms-media-current" src={preview} alt={label} loading="lazy"/>)}
+    <div className="cms-media-tools"><button type="button" className="secondary" disabled={disabled} onClick={()=>setPicker(true)}>Choose / upload {kind}</button>{value!==field.defaultValue&&<button type="button" className="cms-reset-field" disabled={disabled} onClick={()=>onChange(field.defaultValue)}>Restore original field</button>}</div>
+    <small>Library files are reusable. Save or publish the page to apply the selection.</small>
+    {picker&&<MediaPicker kind={kind} onSelect={onChange} onClose={()=>setPicker(false)}/>}
+   </div>;
+ }
  return <label className="cms-field"><span>{label}</span>{long?<textarea {...props} rows={3}/>:<input {...props} type={field.kind==='email'?'email':'text'} placeholder={field.kind==='media'?'HTTPS URL or leave blank for original asset':''}/>}
- {field.kind==='media'&&<small>Use a direct HTTPS media URL or a path on the public website. Blank uses the original asset.</small>}
+ 
  {value!==field.defaultValue&&<button className="cms-reset-field" type="button" disabled={disabled} onClick={()=>onChange(field.defaultValue)}>Restore original field</button>}
  </label>;
 }

@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import * as defaults from '../site-data';
 import { CONTACT_DETAILS as contactDefaults } from './contact-details';
+import {resolveWebsiteMedia} from './media-url';
+const API=import.meta.env.VITE_API_URL || (import.meta.env.DEV?'http://localhost:4000/api/v1':'');
 const ContentContext=createContext({});
 export function WebsiteContentProvider({children}){
  const [content,setContent]=useState({});
@@ -21,7 +23,7 @@ export function useCms(){
  const content=useContext(ContentContext);
  return (key,fallback)=>{
   if(!Object.hasOwn(content,key)||typeof content[key]!=='string'||!content[key].trim())return fallback;
-  const value=content[key];
+  const value=resolveWebsiteMedia(content[key],API);
   if(typeof fallback!=='string')return value;
   const lead=/^\s/.test(fallback)?' ':'';
   const trail=/\s$/.test(fallback)?' ':'';
