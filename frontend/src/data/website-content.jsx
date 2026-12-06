@@ -6,7 +6,7 @@ import {collectionDefaults} from './collection-defaults';
 const API=import.meta.env.VITE_API_URL || (import.meta.env.DEV?'http://localhost:4000/api/v1':'');
 const ContentContext=createContext({content:{},loading:false});
 export function WebsiteContentProvider({children}){
- const [content,setContent]=useState({});
+ const [content,setContent]=useState(()=>{try{return JSON.parse(document.getElementById('ka-initial-content')?.textContent||'{}')}catch{return {}}});
  const [loading,setLoading]=useState(Boolean(API));
  useEffect(()=>{
   const api=import.meta.env.VITE_API_URL || (import.meta.env.DEV?'http://localhost:4000/api/v1':'');
@@ -34,6 +34,7 @@ export function useCms(){
   return lead||trail?lead+value.trim()+trail:value;
  };
 }
+export function usePublishedContent(){return useContext(ContentContext).content;}
 export function useContentLoading(){return useContext(ContentContext).loading;}
 export function useCollection(name){
  const {content}=useContext(ContentContext);
