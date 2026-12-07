@@ -1,0 +1,16 @@
+# Phase 7: code-only SEO management
+
+## Local upgrade
+Switch to feature/website-seo. Existing WebsiteContent and WebsiteMedia migrations are sufficient; no new database migration or package dependency is required. Restart API, Admin and Vite frontend. Run backend npm run build, frontend npm test and npm run build, admin npm run build.
+
+## Admin
+ADMIN > SEO Management manages SEO title, meta description, social title, social description, social image and index/noindex for all eight public routes (including the quote estimator). The Process page body remains static. Service/project detail metadata is managed in Website Management inside the individual collection entry. Blank overrides use automatic titles/descriptions; a missing social image uses the brand logo or item's managed image. Search snippet previews are illustrative. Draft and publish semantics are the same as CMS content. Managed social images use existing media picker and validation.
+
+## Public output
+Canonical URLs use https://kandyads.lk, excluding tracking query strings. Open Graph, Twitter card, LocalBusiness, WebSite, WebPage, Service, CreativeWork and breadcrumb JSON-LD are emitted in initial HTML; client routing updates metadata. Server response includes accessible summary/link HTML before React mounts (not full React SSR). Existing public layout and pricing logic remain unchanged. Published collection URLs are listed automatically in /sitemap.xml and /llms.txt, excluding noindex and deleted entries. robots.txt allows public pages and disallows /api/. Removed detail routes return HTTP 404 and noindex. Preview deployments emit a noindex response header. No Analytics, Search Console, verification scripts, tracking pixels, cookies, or third-party account setup are included.
+
+## Deployment
+Current Vercel public project has code-level routing to a Node function which reads the generated build HTML template. Set the existing VITE_API_URL to the actual production backend URL when available (same as public CMS configuration). If unset, built-in content and SEO defaults are served; live published SEO cannot appear until the API is deployed. If the configured API is offline, the public site falls back to bundled content; sitemap and llms return HTTP 503 rather than an incomplete index, unknown detail paths return 503. No private draft data or backend secrets are included in page responses. The local Vite server handles the same routes. A static Docker build includes default route snapshots and crawl files; dynamic SEO at request time is implemented for Vercel and Vite, not plain Nginx static hosting.
+
+## Verify
+Use browser View Page Source or curl.exe -H "Accept: text/html" http://localhost:5173/services/signage. Check unique title, description, canonical, Open Graph, robots and JSON-LD before JavaScript runs. Open /robots.txt, /sitemap.xml and /llms.txt. Save draft and confirm unchanged output; publish and reload. Add/remove service and project entries and check sitemap and HTTP status. Verify preview function runtime separately from the Vercel build; function bundle and routing must be confirmed before merging. Search ranking and AI citation are not guaranteed by metadata or llms.txt.

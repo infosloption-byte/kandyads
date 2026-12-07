@@ -771,11 +771,17 @@ const legacy:Record<string,Values[]>={
     }
   ]
 };
+// SEO fields are optional so previously published collections remain compatible.
+const seoItemFields:CollectionField[]=[['seoTitle','SEO title','seoTitle'],['seoDescription','Meta description','seoDescription'],['ogTitle','Social sharing title','seoTitle'],['ogDescription','Social sharing description','seoDescription'],['seoImage','Social sharing image','media'],['seoIndex','Search engine indexing','seoIndex']];
+for(const name of ['services','projects']){specs[name].fields.push(...seoItemFields);for(const item of specs[name].items)for(const [key] of seoItemFields)item[key]=key==='seoIndex'?'index':'';}
 export const collectionKey=(name:string)=>specs[name].page+'.collection.'+name;
 export const collectionFields=Object.entries(specs).map(([name,s])=>({page:s.page,key:collectionKey(name),label:s.label,defaultValue:JSON.stringify(s.items),kind:'collection',group:s.label,collectionFields:s.fields}));
 export function effectiveCollection(name:string,values:Values){
  const s=specs[name],key=collectionKey(name);
- if(typeof values[key]==='string')return values[key];
+ if(typeof values[key]==='string'){
+  if(!['services','projects'].includes(name))return values[key];
+  return JSON.stringify(parseCollection(key,values[key]));
+ }
  return JSON.stringify(s.items.map((item,i)=>({...item,...Object.fromEntries(Object.entries(legacy[name][i]).filter(([,old])=>typeof values[old]==='string').map(([k,old])=>[k,values[old]]))})));
 }
 export function parseCollection(key:string,value:string):Values[]{
@@ -790,7 +796,9 @@ export function parseCollection(key:string,value:string):Values[]{
   const allowed=new Set(['slug',...spec.fields.map(f=>f[0])]);
   if(Object.keys(item).some(k=>!allowed.has(k)))throw Error('Unknown collection field');
   for(const [k,label,type] of spec.fields){
-   const v=item[k];if(typeof v!=='string'||v.length>(type==='media'?2048:5000))throw Error(label+' is invalid');
+   if(['services','projects'].includes(name)&&seoItemFields.some(f=>f[0]===k)&&item[k]===undefined)item[k]=k==='seoIndex'?'index':'';
+   const v=item[k];if(typeof v!=='string'||v.length>(type==='media'?2048:type==='seoTitle'?120:type==='seoDescription'?320:5000))throw Error(label+' is invalid');
+   if(type==='seoIndex'&&!['index','noindex'].includes(v))throw Error('Select a valid indexing option');
    if(['title','name','label','category'].includes(k)&&!v.trim())throw Error(label+' is required');
    if(k==='category'&&name==='projects'&&v.trim().toLowerCase()==='all')throw Error('All is reserved for the project filter.');
    if(type==='route'&&!['/services','/projects','/contact','/quote','/about','/industries','/process'].includes(v))throw Error('Select a valid page destination');
@@ -807,5 +815,5 @@ export function parseCollection(key:string,value:string):Values[]{
 export function collectionMedia(key:string,value:string){
  const name=Object.keys(specs).find(n=>collectionKey(n)===key);
  if(!name)return [];
- return parseCollection(key,value).flatMap(item=>specs[name].fields.filter(f=>f[2]==='media').map(([k])=>item[k]));
+ return parseCollection(key,value).flatMap(item=>specs[name].fields.filter(f=>f[2]==='media').map(([k])=>item[k])).filter(Boolean);
 }

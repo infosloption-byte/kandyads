@@ -74,7 +74,7 @@ test('website content: public reads, permissions, draft isolation, publication a
  assert.equal(removed.statusCode,200,removed.body);
  assert.ok(!JSON.parse((await request('GET',publicPath,undefined,'')).json().data[collectionKey]).some((x:any)=>x.slug==='test-slide'));
  const homeFields=removed.json().data.fields.map((f:any)=>f.key);
- assert.ok(!homeFields.includes('home.video.url'));assert.ok(!homeFields.includes('home.HomePage.copy.12'));
+ assert.ok(homeFields.includes('home.video.url'));assert.ok(homeFields.includes('home.video.poster'));assert.ok(!homeFields.includes('home.HomePage.copy.12'));
 
 });
 
@@ -95,4 +95,31 @@ test('CMS browser CORS preflight allows PUT and authorization only for configure
  const unauthorized=await app.inject({method:'PUT',url:path,headers:{origin,'content-type':'application/json'},payload:{revision:0,action:'save',values:{}}});
  assert.equal(unauthorized.statusCode,401);
  assert.equal(unauthorized.headers['access-control-allow-origin'],origin);
+});
+
+test('homepage video and optional poster can be saved privately, published and reset',async()=>{
+ const videoKey='home.video.url',posterKey='home.video.poster';
+ const initial=await request('GET',path);assert.equal(initial.statusCode,200,initial.body);
+ const data=initial.json().data;
+ const fields=data.fields.filter((f:any)=>f.group==='Homepage video');
+ assert.equal(fields.length,2);
+ assert.ok(fields.every((f:any)=>f.kind==='media'));
+ const readPublic=async()=>(await request('GET',publicPath,undefined,'')).json().data;
+ const original=await readPublic();
+ const video='https://example.invalid/test-video.mp4',poster='https://example.invalid/test-poster.webp';
+ const invalid=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,[videoKey]:'javascript:alert(1)'}});
+ assert.equal(invalid.statusCode,400);
+ const save=await request('PUT',path,{revision:data.revision,action:'save',values:{...data.draft,[videoKey]:video,[posterKey]:poster}});
+ assert.equal(save.statusCode,200,save.body);assert.equal(save.json().data.hasDraft,true);
+ assert.equal((await readPublic())[videoKey],original[videoKey]);
+ assert.equal((await readPublic())[posterKey],original[posterKey]);
+ const publish=await request('PUT',path,{revision:save.json().data.revision,action:'publish',values:save.json().data.draft});
+ assert.equal(publish.statusCode,200,publish.body);
+ const published=await readPublic();assert.equal(published[videoKey],video);assert.equal(published[posterKey],poster);
+ const reset=await request('PUT',path,{revision:publish.json().data.revision,action:'publish',values:{...publish.json().data.draft,[videoKey]:fields.find((f:any)=>f.key===videoKey).defaultValue,[posterKey]:fields.find((f:any)=>f.key===posterKey).defaultValue}});
+ assert.equal(reset.statusCode,200,reset.body);
+ assert.equal(reset.json().data.published[videoKey],'/media/kandyads-concept-showreel.webm');
+ assert.equal(reset.json().data.published[posterKey],'');
+ assert.equal((await readPublic())[videoKey],undefined);
+ assert.equal((await readPublic())[posterKey],undefined);
 });

@@ -5,15 +5,16 @@ import { actorId, writeAudit } from '../audit/audit.service.js';
 import { catalog } from './catalog.js';
 import {collectionFields,collectionKey,specs,effectiveCollection,parseCollection,collectionMedia} from './collections.js';
 
-const pages=['home','about','services','projects','industries','process','contact'] as const;
+import {seoFields} from './seo-fields.js';
+const pages=['home','about','services','projects','industries','process','contact','seo'] as const;
 const pageSchema=z.enum(pages);
 type Page=z.infer<typeof pageSchema>;
 type Values=Record<string,string>;
 type Row={page:string;revision:number;draftJson:string;publishedJson:string;updatedAt:Date;publishedAt:Date|null};
 const bodySchema=z.object({revision:z.number().int().nonnegative(),action:z.enum(['save','publish']),values:z.record(z.string(),z.string())}).strict();
 type Field={page:string;key:string;label:string;defaultValue:string;kind:string;group:string;collectionFields?:import('./collections.js').CollectionField[]};
-const scalarFields:Field[]=catalog.filter(f=>/^home\.HomePage\.copy\.(0[1-9]|10|11)$/.test(f.key)||f.key==='about.result.image'||/^contact\.(phone|email|address)\.\d+$/.test(f.key)||f.key==='contact.whatsapp');
-const fields=(page:Page):Field[]=>[...scalarFields,...collectionFields].filter(field=>field.page===page);
+const scalarFields:Field[]=catalog.filter(f=>/^home\.HomePage\.copy\.(0[1-9]|10|11)$/.test(f.key)||f.key==='home.video.url'||f.key==='home.video.poster'||f.key==='about.result.image'||/^contact\.(phone|email|address)\.\d+$/.test(f.key)||f.key==='contact.whatsapp');
+const fields=(page:Page):Field[]=>[...scalarFields,...collectionFields,...seoFields].filter(field=>field.page===page);
 function effective(page:Page,values:Values){
  const result:Values={};
  for(const f of fields(page)){
@@ -32,6 +33,11 @@ function normalize(page:Page, input:Values):Values {
   const value=input[field.key]??field.defaultValue;
   if(field.kind==='collection'){result[field.key]=JSON.stringify(parseCollection(field.key,value));continue;}
   if(value===field.defaultValue)continue;
+  if(field.kind==='seoIndex'&&!['index','noindex'].includes(value))throw new Error('Select a valid indexing option');
+  if(field.kind==='seoTitle'||field.kind==='seoDescription'){
+    if(value.length>(field.kind==='seoTitle'?120:320))throw new Error(field.label+' is too long.');
+    result[field.key]=value.trim();continue;
+  }
   if(value.length>(field.kind==='text'?5000:2048))throw new Error(field.label+' is too long.');
   if(!value.trim() && field.kind!=='media')throw new Error(field.label+' is required.');
   if(field.kind==='media' && value!==''){
