@@ -48,6 +48,9 @@ function QuotePage() {
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
   const [sent, setSent] = useState(false);
+  const [sending,setSending]=useState(false);
+  const [submitError,setSubmitError]=useState('');
+  const [website,setWebsite]=useState('');
   const [menuOpen, setMenuOpen] = useState(false);
 
   const current = SERVICES[service];
@@ -85,12 +88,21 @@ function QuotePage() {
     setPhone('');
     setEmail('');
     setNotes('');
-    setSent(false);
+    setSent(false);setSubmitError('');setWebsite('');
   };
 
-  const submit = (event) => {
-    event.preventDefault();
-    setSent(true);
+  const submit = async (event) => {
+    event.preventDefault();if(sending||sent)return;
+    const api=(import.meta.env.VITE_API_URL||(import.meta.env.DEV?'http://localhost:4000/api/v1':'')).replace(/\/$/,'');
+    if(!api){setSubmitError('Online submissions are not configured yet. Please contact us by phone or WhatsApp.');return;}
+    setSending(true);setSubmitError('');
+    const requirement=['Website estimate request','Format: '+selectedType[1],'Size: '+(current.unit==='unit'?'Per unit':width+' × '+height+' ft'),'Quantity: '+quantity,'Finish: '+finish,'Installation: '+install,'Complexity: '+complexity,'Indicative client-side estimate: '+money(estimate.total)+' (not a confirmed quotation)','Notes: '+notes].join('\n');
+    try{
+      const response=await fetch(api+'/public/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.trim(),company:company.trim()||undefined,phone:phone.trim(),email:email.trim()||undefined,service:current.label,requirement,website,utmSource:'WEBSITE_QUOTE_ESTIMATOR'})});
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok||!payload.data?.leadId)throw Error(payload.error?.message||'Unable to send the estimate request. Please contact us directly.');
+      setSent(true);
+    }catch(error){setSubmitError(error.message||'Unable to send the estimate request.');}finally{setSending(false);}
   };
 
   const closeMenu = () => setMenuOpen(false);
@@ -172,8 +184,10 @@ function QuotePage() {
               </div>
               <label className="notes-label">Project notes<textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows="4" placeholder="Location, preferred materials, deadline, reference details..." /></label>
 
-              <button className="quote-submit" type="submit">Request this estimate <ArrowUpRight size={18} /></button>
-              {sent && <div className="sent-note"><Check size={18} /> Your estimate details are captured. Connect this form to your email/CRM endpoint for production submissions.</div>}
+              <label style={{position:'absolute',left:'-10000px'}} aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={website} onChange={event=>setWebsite(event.target.value)}/></label>
+              <button className="quote-submit" type="submit" disabled={sending||sent}>{sending?'Sending…':sent?'Request sent':'Request this estimate'} <ArrowUpRight size={18} /></button>
+              {submitError&&<p role="alert" className="form-error">{submitError}</p>}
+              {sent && <div className="sent-note" role="status"><Check size={18} /> Your estimate request has been received. Our team will review your requirements and contact you to confirm the final quotation.</div>}
             </form>
 
             <aside className="estimate-panel">
@@ -195,7 +209,7 @@ function QuotePage() {
                   <div><span>Planning allowance</span><b>{money(estimate.contingency)}</b></div>
                 </div>
                 <div className="estimate-note"><Info size={17} /><p><strong>Important:</strong> this is a planning estimate, not a final quotation. Material choice, site conditions, artwork, dimensions, access and installation requirements can change the final price.</p></div>
-                <button className="reset-btn" type="button" onClick={reset}><RotateCcw size={15} /> Reset calculator</button>
+                <button className="reset-btn" type="button" disabled={sending} onClick={reset}><RotateCcw size={15} /> Reset calculator</button>
               </div>
             </aside>
           </div>

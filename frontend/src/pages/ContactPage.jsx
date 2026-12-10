@@ -3,7 +3,7 @@ import React from 'react';
 import { ArrowUpRight, Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { Site, SectionHero, SectionTag, PrimaryCTA } from '../site-shell';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api/v1';
+const API_BASE = (import.meta.env.VITE_API_URL || (import.meta.env.DEV?'http://localhost:4000/api/v1':'')).replace(/\/$/,'');
 
 export default function ContactPage(){
   const cms=useCms();
@@ -13,7 +13,7 @@ export default function ContactPage(){
   const [state,setState]=React.useState({loading:false,error:'',success:''});
   const params=React.useMemo(()=>new URLSearchParams(window.location.search),[]);
   const update=e=>setForm(current=>({...current,[e.target.name]:e.target.value}));
-  const submit=async e=>{e.preventDefault();setState({loading:true,error:'',success:''});try{const response=await fetch(`${API_BASE}/public/contact`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...form,utmSource:params.get('utm_source')||undefined,utmMedium:params.get('utm_medium')||undefined,utmCampaign:params.get('utm_campaign')||undefined})});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload?.error?.message||'Unable to send your enquiry.');setState({loading:false,error:'',success:payload.data?.message||'Thanks. Your enquiry has been received.'});setForm({name:'',company:'',phone:'',email:'',service:'',requirement:'',website:''});}catch(error){setState({loading:false,error:error.message||'Unable to send your enquiry.',success:''});}};
+  const submit=async e=>{e.preventDefault();setState({loading:true,error:'',success:''});try{if(!API_BASE)throw Error('Online submissions are not configured yet. Please contact us by phone or WhatsApp.');const response=await fetch(`${API_BASE}/public/contact`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...form,email:form.email.trim()||undefined,utmSource:params.get('utm_source')||undefined,utmMedium:params.get('utm_medium')||undefined,utmCampaign:params.get('utm_campaign')||undefined})});const payload=await response.json().catch(()=>({}));if(!response.ok||!payload.data?.leadId)throw new Error(payload?.error?.message||'Unable to send your enquiry.');setState({loading:false,error:'',success:payload.data?.message||'Thanks. Your enquiry has been received.'});setForm({name:'',company:'',phone:'',email:'',service:'',requirement:'',website:''});}catch(error){setState({loading:false,error:error.message||'Unable to send your enquiry.',success:''});}};
   return <Site>
     <SectionHero kicker={cms("contact.ContactPage.hero.kicker", "CONTACT")} title={cms("contact.ContactPage.hero.title", "Let's build something people notice.")} text={cms("contact.ContactPage.hero.text", "Tell us what you are trying to achieve, where it needs to happen and what you already have. We'll help shape the next step.")}/>
     <section className="container contact-grid">

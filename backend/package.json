@@ -1,32 +1,33 @@
 {
-  "name":"kandy-ads-backend",
-  "private":true,
-  "version":"0.1.0",
-  "type":"module",
-  "scripts":{
-    "dev":"tsx watch src/server.ts",
-    "prebuild":"prisma generate",
-    "build":"tsc -p tsconfig.json",
-    "start":"node dist/server.js",
-    "prisma:generate":"prisma generate",
-    "prisma:migrate":"prisma migrate dev",
-    "prisma:migrate:deploy":"prisma migrate deploy",
-    "prisma:seed":"tsx prisma/seed.ts",
-    "test":"tsx --test --test-concurrency=1 test/**/*.test.ts"
+  "name": "kandy-ads-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "prebuild": "prisma generate",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:seed": "tsx prisma/seed.ts",
+    "test": "tsx --test --test-concurrency=1 test/**/*.test.ts",
+    "db:initialize:production": "node scripts/initialize-empty-production.mjs"
   },
-  "dependencies":{
-    "@fastify/cors":"latest",
-    "@fastify/jwt":"latest",
-    "@fastify/sensible":"latest",
-    "@prisma/client":"6.19.0",
-    "dotenv":"latest",
-    "fastify":"latest",
-    "prisma":"6.19.0",
-    "zod":"latest"
+  "dependencies": {
+    "@fastify/cors": "latest",
+    "@fastify/jwt": "latest",
+    "@fastify/sensible": "latest",
+    "@prisma/client": "6.19.0",
+    "dotenv": "latest",
+    "fastify": "latest",
+    "prisma": "6.19.0",
+    "zod": "latest"
   },
-  "devDependencies":{
-    "tsx":"latest",
-    "typescript":"latest",
-    "@types/node":"latest"
+  "devDependencies": {
+    "tsx": "latest",
+    "typescript": "latest",
+    "@types/node": "latest"
   }
 }
