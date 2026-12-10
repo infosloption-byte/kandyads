@@ -1,7 +1,13 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
-const flag=z.preprocess(value=>typeof value==='string'?(({true:true,false:false,'1':true,'0':false} as Record<string,boolean>)[value.trim().toLowerCase()]??value):value,z.boolean()).default(false);
+const flag=z.preprocess(value=>{
+ if(typeof value!=='string')return value;
+ const normalized=value.trim().toLowerCase();
+ if(['true','1'].includes(normalized))return true;
+ if(['false','0'].includes(normalized))return false;
+ return value;
+},z.boolean()).default(false);
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'staging', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),

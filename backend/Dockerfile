@@ -17,5 +17,4 @@ COPY --from=builder --chown=node:node /app/scripts ./scripts
 COPY --from=builder --chown=node:node /app/package.json ./package.json
 RUN mkdir -p /app/.data/website-media && chown -R node:node /app/.data && chmod +x /app/scripts/railway-start.sh
 EXPOSE 4000
-ENTRYPOINT ["/app/scripts/railway-start.sh"]
-CMD ["node","dist/server.js"]
+CMD ["/app/scripts/railway-start.sh","node","dist/server.js"]
