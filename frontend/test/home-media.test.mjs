@@ -31,3 +31,15 @@ test('local video is bundled in public and has an EBML header', () => {
   assert.ok(file.length > 100000);
   assert.ok(media.includes('/media/kandyads-concept-showreel.webm'));
 });
+
+test('homepage video and poster overrides are enabled without enabling static marketing copy',()=>{
+ const provider=read('../src/data/website-content.jsx');
+ const guard=provider.split('\n').find(line=>line.includes('return fallback;')&&line.includes('HomePage'));
+ assert.ok(guard);
+ const permits=Function('key','const fallback=false;'+guard+';return true;');
+ for(const key of ['home.video.url','home.video.poster','home.HomePage.copy.02'])assert.equal(permits(key),true,key);
+ assert.equal(permits('home.HomePage.copy.12'),false);
+ assert.match(media,/cms\("home\.video\.url", "\/media\/kandyads-concept-showreel\.webm"\)/);
+ assert.match(media,/cms\("home\.video\.poster", signage\)/);
+ assert.ok(media.includes('key={videoUrl}'));
+});

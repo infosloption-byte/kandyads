@@ -1,14 +1,9 @@
 import 'dotenv/config';
-import { createHash, randomBytes } from 'node:crypto';
+import { createPasswordHash as hashPassword } from '../src/modules/auth/password.js';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-function hashPassword(password: string) {
-  const salt = randomBytes(16).toString('hex');
-  const hash = createHash('sha256').update(`${salt}:${password}`).digest('hex');
-  return `${salt}$${hash}`;
-}
 
 const date = (value: string) => new Date(value);
 

@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createPasswordHash as hashPassword } from '../dist/modules/auth/password.js';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -8,7 +8,7 @@ const password = process.env.KANDYADS_ADMIN_PASSWORD;
 if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
   throw new Error('Pass a valid KANDYADS_ADMIN_EMAIL to initialize production access.');
 }
-if (!password || password.length < 16 || password === 'ChangeMe!123') {
+if (!password || password.length < 16 || password.length > 200 || password === 'ChangeMe!123') {
   throw new Error('KANDYADS_ADMIN_PASSWORD must be at least 16 characters and not the demo password.');
 }
 
@@ -31,7 +31,7 @@ const permissionKeys = [
   'expenses.read', 'expenses.write',
   'invoices.read', 'invoices.write',
   'payments.read', 'payments.write',
-  'reports.read', 'settings.write',
+  'reports.read', 'audit.read', 'settings.write',
 ];
 
 const serviceCatalog = [
@@ -43,11 +43,6 @@ const serviceCatalog = [
   ['Exhibitions & Promotional', 'events'],
 ];
 
-function hashPassword(value) {
-  const salt = randomBytes(16).toString('hex');
-  const hash = createHash('sha256').update(`${salt}:${value}`).digest('hex');
-  return `${salt}$${hash}`;
-}
 
 async function main() {
   const existing = await prisma.user.findUnique({ where: { email } });

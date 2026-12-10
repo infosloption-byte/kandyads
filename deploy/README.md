@@ -1,3 +1,7 @@
+# Deployment options
+
+For the selected Vercel + Railway architecture, see [Railway and Vercel deployment](RAILWAY_VERCEL.md). The Lightsail instructions below are retained as a separate, alternative deployment only.
+
 # KandyAds — isolated deployment on an existing AWS Lightsail host
 
 This adds **new** Docker services and Nginx virtual hosts. It does not modify other projects, reboot the instance, or claim ports 80/443 inside Docker.
