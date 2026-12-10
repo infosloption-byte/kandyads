@@ -1,6 +1,7 @@
 # KandyAds: Vercel + Railway deployment
 
 ## Architecture and prerequisites
+- Use the existing public domain **https://kandyads.lk** and the generated HTTPS domains for Admin (`*.vercel.app`) and API (`*.up.railway.app`). LankaHost maintenance does not block deployment. The example hostnames below are placeholders, not provisioned services. No new DNS records or custom domains are required.
 - Keep the existing public Vercel project and kandyads.lk DNS. New Admin Vercel project uses the same GitHub repo with Root Directory **admin**. API Railway service uses Root Directory **/backend** and the included Dockerfile. MySQL and API must be in the same Railway project and environment; place them in the same region when possible.
 - This branch starts from the tested structured CMS/media main branch. The separate SEO PR #16 (including the homepage video management restoration) must be tested and merged before final production cutover, then reconcile both branches.
 - Use a commercial-compatible Vercel plan and a Railway plan supporting persistent volumes and the required resources. No tracking or external notification integrations are configured here.
@@ -19,13 +20,13 @@ Connect the same GitHub repository to a new service named kandyads-api. During s
 | PORT | 4000 |
 | DATABASE_URL | ${{MySQL.MYSQL_URL}} |
 | JWT_SECRET | unique cryptographically random secret (at least 32 characters) |
-| CORS_ORIGIN | https://kandyads.lk,https://www.kandyads.lk,https://admin.kandyads.lk |
+| CORS_ORIGIN | https://kandyads.lk,https://www.kandyads.lk,https://YOUR-ADMIN.vercel.app |
 | WEBSITE_MEDIA_DIR | /data/website-media |
 | RAILWAY_RUN_UID | 0 |
 | NOTIFICATION_EMAIL_ENABLED | false |
 | NOTIFICATION_WHATSAPP_ENABLED | false |
 
-The MySQL reference name must match the actual Railway service. RAILWAY_RUN_UID=0 permits the startup script to initialize the dedicated volume's ownership; it then drops to the node user before starting Fastify. Do not override RAILWAY_VOLUME_MOUNT_PATH; Railway provides it automatically. Set the exact temporary Vercel Admin origin in CORS_ORIGIN if testing a preview. Never use wildcard origins. Keep database credentials and JWT_SECRET server-side; never put them in VITE_ variables. Do not enter secrets in GitHub or chat.
+The MySQL reference name must match the actual Railway service. RAILWAY_RUN_UID=0 permits the startup script to initialize the dedicated volume's ownership; it then drops to the node user before starting Fastify. Do not override RAILWAY_VOLUME_MOUNT_PATH; Railway provides it automatically. Replace YOUR-ADMIN.vercel.app with the actual stable Admin production domain assigned by Vercel, with no path or trailing slash. Until the Admin domain is known, omit that origin and add it when available. Only add exact trusted preview origins if needed. Never use wildcard origins. Keep database credentials and JWT_SECRET server-side; never put them in VITE_ variables. Do not enter secrets in GitHub or chat.
 
 ## 3. One-time initialization of an EMPTY production database
 The historical migration directory has no full baseline; use the guarded script, not prisma migrate deploy. In Railway configure a **one-time pre-deploy command**:
@@ -44,20 +45,20 @@ After successful initialization, remove the pre-deploy command and the three tem
 Start API, inspect logs, then when safe to expose it, generate a Railway HTTPS domain for staging. /health checks the process, /ready verifies database connectivity, the required CMS/workflow tables and a write/readiness probe on the configured media directory. Expected /ready response:
     {"status":"ok","database":"reachable","media":"writable"}
 
-Check /api/v1/public/website-content and /api/v1/public/quote-estimator. Check that an unauthenticated protected route is denied and invalid credentials are rejected. Do not use seed.ts in production. Use Railway's custom domain setup to add api.kandyads.lk, and copy the exact CNAME and any TXT values Railway displays into LankaHost.
+Check /api/v1/public/website-content and /api/v1/public/quote-estimator. Check that an unauthenticated protected route is denied and invalid credentials are rejected. Do not use seed.ts in production. In Railway service Settings > Networking > Public Networking, generate an HTTPS domain targeting port 4000. Use the actual generated URL as the API origin; no custom domain is needed. Keep the MySQL service private.
 
 ## 5. Admin on Vercel
 Import the same repo as a **separate** project. Root Directory admin; Vite framework; Node.js 22.x; install/build/output use admin/vercel.json. Set:
-    VITE_API_URL=https://api.kandyads.lk/api/v1
+    VITE_API_URL=https://YOUR-RAILWAY-API.up.railway.app/api/v1
     VITE_PUBLIC_SITE_URL=https://kandyads.lk
 
-For staging use the generated HTTPS Railway API URL with /api/v1 and allow the exact Vercel staging origin on Railway. Redeploy after changing Vite variables. The included SPA rewrite supports direct navigation/refresh on Admin routes and X-Robots-Tag prevents indexing. This is not authentication; the API still enforces login and permissions. Add admin.kandyads.lk in the Vercel Admin project and copy the displayed DNS target into LankaHost.
+For staging and production use the actual generated HTTPS Railway API URL with /api/v1 and allow the exact assigned Vercel Admin origin on Railway. Redeploy after changing Vite variables. The included SPA rewrite supports direct navigation/refresh on Admin routes and X-Robots-Tag prevents indexing. This is not authentication; the API still enforces login and permissions. Use the stable generated Vercel production domain for the Admin project. Copy it into the backend CORS_ORIGIN and redeploy the backend before testing login. No custom Admin domain is required.
 
 ## 6. Existing public frontend
-Do not create a second public project. Once the API and Admin are verified, set VITE_API_URL=https://api.kandyads.lk/api/v1 on the existing public Vercel project and redeploy approved main. Keep its current root/build settings, domain, DNS, and mail records. The deployment branch makes the existing quote calculator submit an enquiry to the CRM lead pipeline with the customer's configuration and indicative estimate; it does not generate a final quote or change pricing. Both quote and contact forms report success only after the API confirms a lead ID. Check both in Admin Leads.
+Do not create a second public project. Once the API and Admin are verified, set VITE_API_URL=https://YOUR-RAILWAY-API.up.railway.app/api/v1 on the existing public Vercel project and redeploy approved main. Keep its current root/build settings, domain, DNS, and mail records. The deployment branch makes the existing quote calculator submit an enquiry to the CRM lead pipeline with the customer's configuration and indicative estimate; it does not generate a final quote or change pricing. Both quote and contact forms report success only after the API confirms a lead ID. Check both in Admin Leads.
 
-## 7. DNS and cutover
-Add only admin and api subdomain records using the actual Vercel and Railway values. Do not alter the existing apex, www, MX, SPF, DKIM, mail or FTP records. Verify HTTPS and certificates, CORS and actual DNS resolution before updating the live frontend. Keep MySQL private.
+## 7. Cutover without DNS changes
+Use the actual platform-generated HTTPS domains for Admin and API. Do not alter existing LankaHost apex, www, MX, SPF, DKIM, mail or FTP records. Verify HTTPS, exact CORS origins and API connectivity before updating the live frontend. Keep MySQL private. Custom subdomains may be added later by changing the environment variables and redeploying; CMS managed media references are environment-neutral.
 
 ## 8. Verification and maintenance
 - Backend and Admin builds, Docker image build, fresh MySQL initialization in a disposable staging environment, refusal to run against populated DB, /ready success and failure, shutdown/restart.
