@@ -1,5 +1,43 @@
 {
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+  "functions": {
+    "api/seo.mjs": {
+      "includeFiles": "dist/seo-template.html"
+    }
+  },
+  "routes": [
+    {
+      "src": "^/seo-template\\.html$",
+      "status": 404
+    },
+    {
+      "src": "^/index\\.html$",
+      "status": 308,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^(/)$",
+      "dest": "/api/seo?__ka_route=$1"
+    },
+    {
+      "src": "^(/(?:about|services|projects|industries|process|contact|quote)(?:/[a-z0-9-]+)?)/?$",
+      "dest": "/api/seo?__ka_route=$1"
+    },
+    {
+      "src": "^(/(?:sitemap\\.xml|robots\\.txt|llms\\.txt))$",
+      "dest": "/api/seo?__ka_route=$1"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "^(/[^.]*[^/])/?$",
+      "dest": "/api/seo?__ka_route=$1"
+    },
+    {
+      "src": "^/.*$",
+      "status": 404
+    }
   ]
 }
