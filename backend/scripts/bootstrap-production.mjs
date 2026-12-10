@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createPasswordHash as hashPassword } from '../dist/modules/auth/password.js';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -43,11 +43,6 @@ const serviceCatalog = [
   ['Exhibitions & Promotional', 'events'],
 ];
 
-function hashPassword(value) {
-  const salt = randomBytes(16).toString('hex');
-  const hash = createHash('sha256').update(`${salt}:${value}`).digest('hex');
-  return `${salt}$${hash}`;
-}
 
 async function main() {
   const existing = await prisma.user.findUnique({ where: { email } });
